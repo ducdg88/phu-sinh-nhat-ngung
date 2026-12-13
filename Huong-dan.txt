@@ -1,0 +1,58 @@
+浮生一隅  ·  Phù Sinh Nhất Ngung
+Cảnh gốc của 歸藏  ·  https://guizang-isle.op7418.chatgpt.site/
+Nhạc trực tuyến của Đức Webpz  ·  https://soundcloud.com/ducwebpz
+
+Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
+WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
+bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
+
+Một ngày bên hồ
+
+• Lúc mở trang, nhạc và tiếng vườn đều tắt. Bấm Phát nhạc hoặc phím P
+  để bật, bấm lại để tạm dừng. Âm lượng lần đầu là 15%. Trang nhớ mức
+  bạn chỉnh trên trình duyệt này. Bấm M để bật hoặc tắt tiếng vườn riêng.
+  Nút cạnh Phát nhạc cho phép chuyển bài và đổi âm lượng. Danh sách trên
+  SoundCloud cần mạng và phát lặp. Khi ngoại tuyến, Khúc bên hồ sẽ phát lặp.
+• Bấm Làm việc để mở bảng Công việc và cho nhân vật đến gốc cây.
+  Nhân vật sẽ luân phiên làm việc ở đó và trong đình. Chọn Tất cả dự án,
+  rồi Nghỉ tay để dừng tính giờ và trở về lịch sinh hoạt tự do.
+• Mở giỏ ở góc trái dưới để xem số cá và chọn một hoạt động cụ thể.
+  Chọn Tự do để nhân vật tự đi câu, nấu ăn, ngủ và làm việc.
+• Khi được cá, chọn Giữ cá hoặc Thả cá. Sau khoảng 6 giây, cá thường được
+  cất vào giỏ. Cá koi luôn được thả về hồ. Một bữa dùng một con cá.
+• Nhấn biểu tượng khung ngắm bên cạnh giỏ để theo dõi nhân vật. Nhấn lại
+  hoặc bấm Esc để về toàn cảnh. Tải lại trang sẽ bắt đầu một lượt mới.
+
+Công việc và nhạc nền
+
+• Chọn Làm việc rồi Thêm dự án. Bạn có thể lưu đường dẫn chính và nhiều công cụ.
+  Các đường dẫn mở ở tab mới. Để nghe nhạc, hãy giữ tab khu vườn mở và
+  cho phép trình duyệt phát âm thanh. Thiết bị có thể tạm ngưng tab để tiết kiệm pin.
+• Thêm từng đầu việc, đánh dấu khi hoàn thành và bấm Bắt đầu để tính thời gian.
+  Mỗi lần chỉ có một đồng hồ chạy. Nó tính từ lúc bấm Bắt đầu tới khi bấm
+  Tạm dừng, kể cả khi bạn rời tab. Dự án được lưu riêng trong trình duyệt.
+• Tùy chọn Đồng bộ trạng thái nhận đường dẫn HTTPS trả JSON, ví dụ
+  {"status":"Đang xuất video","progress":42}. Nguồn cần cho phép CORS.
+  Không nhập mật khẩu hoặc khóa truy cập. Khi cửa sổ hiện, trang đọc nguồn
+  mỗi phút. Bạn cũng có thể bấm Cập nhật. Liên kết mở ứng dụng không tự
+  cung cấp số liệu. Trang không khởi chạy tác vụ trong ứng dụng ngoài.
+
+Thời tiết
+
+• Chạm biểu tượng góc trái trên để đổi mùa và chọn thời tiết. Ở chế độ
+  Tự nhiên, nắng chuyển sang mưa hoặc tuyết rồi trời quang trở lại.
+• Chọn Đông và Nắng, mở giỏ rồi chọn Ngủ dưới cây để xem chăn mùa đông.
+  Chăn được gấp lại trước khi nhân vật ngồi dậy. Lối đi trên hiên nối
+  giường với cửa trước của đình và đầu cầu thang đá.
+• Khi mưa hoặc tuyết dày, nhân vật vào đình, bếp tắt và phản được phủ bạt.
+  Khi tạnh, nhân vật trở về hoạt động đã chọn. Bạn có thể bật tự chuyển mùa.
+
+Khám phá khu vườn 3D
+
+• Kéo để xoay và đổi độ cao. Dùng hai ngón, lăn chuột hoặc phím + và − để thu phóng.
+• Chạm vào đình để bay vòng quanh. Chạm lần nữa để quay về.
+• Chạm cây cổ thụ để đổi mùa. Phím 1, 2, 3, 4 chọn xuân, hạ, thu, đông.
+• Nhấn giữ trên cây cổ thụ hoặc nhấn G để vườn mọc lại.
+• Chạm mặt hồ tạo sóng, thu hút cá và trồng hoa. Chạm đất để trồng thêm hoa.
+• R đặt lại góc nhìn, M bật hoặc tắt tiếng thiên nhiên, F chuyển chế độ toàn màn hình.
+• Các tương tác với cây, hoa, cá và mặt nước đầy đủ nhất ở chế độ WebGL 2.
