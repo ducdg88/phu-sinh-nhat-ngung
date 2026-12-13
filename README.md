@@ -1,31 +1,47 @@
-# 浮生一隅 · Phù Sinh Nhất Ngung
+# Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
-Một góc làm việc bên hồ với bốn mùa, chim đậu trên cành, đàn cá và nhịp sinh hoạt của người câu cá. Kéo để xoay đảo, nhấn **1–4** để đổi mùa, chọn **Làm việc** để mở dự án hoặc **P** để nghe nhạc. Khi mới mở, âm thanh tắt và mức âm lượng ban đầu là 15%.
+**Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Video và mốc thời gian](videos/README.md)
 
-[**Tải bản ngoại tuyến**](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [**Xem ba video MP4**](videos/) · [**Hướng dẫn sử dụng**](Huong-dan.txt)
+**Phù Sinh Nhất Ngung** (浮生一隅) là góc làm việc trên trình duyệt với đồng hồ tính giờ, danh sách việc cần làm và nhạc nền. Mở dự án ở tab mới, giữ khu vườn bên hồ ở tab cũ và trở về khi muốn nghỉ tay.
 
-![Cùng một hòn đảo trong bốn mùa xuân, hạ, thu và đông](docs/bon-mua.jpg)
+*Phu Sinh Nhat Ngung is a browser-based 3D virtual workspace with a focus timer, project links, task lists and ambient music in a four-season WebGL garden.*
 
-## Xem video
+[![Đảo nhỏ mùa hạ với đình gỗ, bến câu và hoa sen trong Phù Sinh Nhất Ngung](docs/phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip)
 
-Ba video minh họa dùng chính cảnh, hoạt ảnh và nhạc của dự án. Mỗi tệp MP4 có hình 1620 × 1080 ở 24 khung hình/giây và âm thanh AAC. Trong GitHub, mở tên tệp và chọn **Download raw file** nếu trình duyệt chưa hiện nút phát.
+## Mở văn phòng trong ba bước
 
-| Video | Thời lượng | Nội dung |
-| --- | ---: | --- |
-| [Bốn mùa](videos/bon-mua.mp4) | 20 giây | Màu nước, tán cây và tuyết qua bốn mùa |
-| [Câu cá và nấu ăn](videos/cau-ca-va-nau-an.mp4) | 24 giây | Móc mồi, thả câu, kéo cần, thả cá và nhóm bếp |
-| [Văn phòng mùa đông](videos/van-phong-mua-dong.mp4) | 26 giây | Lên thềm đá, đắp chăn dưới cây và vào đình khi tuyết rơi |
+1. [Tải bản dùng ngay cho máy tính](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip), giải nén toàn bộ thư mục, rồi mở **`index.html`** bằng trình duyệt.
+2. Chọn **Làm việc → Thêm dự án**. Nhập tên, thêm liên kết nếu có, rồi chọn **Lưu dự án**. Bạn có thể gom YouTube Studio và các công cụ khác vào cùng một dự án.
+3. Thêm việc đầu tiên và bấm **Bắt đầu** để tính giờ. Muốn nghe nhạc, nhấn **P**. Nhạc mặc định tắt và âm lượng lần đầu là 15%.
 
-## Mở khu vườn
+[Hướng dẫn điều khiển](Huong-dan.txt) · [Bản mã nguồn đầy đủ](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/main.zip) · [Ghi chú kỹ thuật](docs/technical-notes.md)
 
-- **Dùng ngay trên máy** — Giải nén [bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) ra một thư mục riêng rồi mở `index.html`. Bản này có chế độ WebGL 2 và 16 góc toàn cảnh dự phòng mỗi mùa.
-- **Dùng toàn bộ ảnh dự phòng** — Mở cửa sổ dòng lệnh tại thư mục dự án và chạy lệnh bên dưới. Trên Windows có thể thay `python3` bằng `py`. Truy cập [localhost:8080](http://localhost:8080). Khi triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc.
+## Một ngày bên hồ
+
+| [![Lá thu phản chiếu trên hồ](docs/ho-mua-thu.jpg)](videos/bon-mua.mp4) | [![Người câu nâng cá koi trước khi thả về hồ](docs/cau-ca-koi.jpg)](videos/cau-ca-va-nau-an.mp4) | [![Nhân vật dùng máy tính trong đình khi tuyết rơi](docs/lam-viec-trong-dinh.jpg)](videos/van-phong-mua-dong.mp4) |
+| :--- | :--- | :--- |
+| [Bốn mùa](videos/bon-mua.mp4) · 20 giây | [Câu cá và nấu ăn](videos/cau-ca-va-nau-an.mp4) · 24 giây | [Văn phòng mùa đông](videos/van-phong-mua-dong.mp4) · 26 giây |
+
+Nhấn **1–4** để chuyển mùa, kéo để xoay đảo và cuộn để đến gần bến câu. Qua biểu tượng giỏ cá, bạn có thể cho nhân vật thả câu, nấu ăn hay nghỉ dưới gốc cây. Cá koi luôn được thả về hồ. Khi có mưa hoặc tuyết, nhân vật đi vào đình trú.
+
+[So sánh bốn mùa trên cùng hòn đảo](docs/bon-mua.jpg) · [Tải từng video MP4](videos/README.md)
+
+## Nhạc nền và thời gian làm việc
+
+- **Nhạc và tiếng vườn** có công tắc riêng. Nhấn **P** cho nhạc và **M** cho tiếng vườn. Khi ngoại tuyến, bản nhạc *Khúc bên hồ* phát lặp. Danh sách SoundCloud cần mạng. Hãy giữ tab mở khi chuyển công cụ. Trình duyệt có thể tạm ngưng âm thanh để tiết kiệm pin.
+- **Đồng hồ** ghi thời gian từ lúc bắt đầu đến khi tạm dừng, kể cả khi bạn chuyển tab. Bắt đầu dự án khác sẽ tạm dừng dự án trước.
+- **Dữ liệu cá nhân** lưu trong trình duyệt. Nếu chuyển sang máy, hồ sơ trình duyệt hoặc địa chỉ web khác, bạn có thể thấy danh sách trống. Hãy mở lại đúng bản đã dùng.
+- **Tiến độ bên ngoài** cần nguồn JSON qua HTTPS cho phép CORS. Ví dụ, `{"status":"Đang xuất video","progress":42}` hiển thị tình trạng kết xuất. Chỉ thêm liên kết mở ứng dụng sẽ không cung cấp số liệu. Đừng đưa khóa truy cập vào đường dẫn.
+
+## Chạy bản WebGL 2 từ mã nguồn
+
+Mở cửa sổ dòng lệnh tại thư mục gốc của [nhánh main](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/main). Nếu có Python 3, chạy lệnh dưới đây và mở [localhost:8080](http://localhost:8080). Trên Windows có thể thay `python3` bằng `py`.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Xem [hướng dẫn sử dụng](Huong-dan.txt) để điều chỉnh thời tiết, câu cá, thêm liên kết dự án và đồng bộ tiến độ. Các liên kết cá nhân, danh sách việc và bộ đếm giờ nằm trong bộ nhớ trình duyệt của người dùng. Mở từ địa chỉ khác sẽ dùng vùng lưu trữ mới.
+Nếu triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc. Trình duyệt hỗ trợ WebGL 2 cho phép xoay tự do. Khi WebGL 2 không khả dụng, bản web dùng 48 góc toàn cảnh mỗi mùa, bản ngoại tuyến gọn hơn dùng 16 góc. Cả hai có ba góc cận cảnh mỗi mùa.
 
 ## Mã và tài nguyên
 
