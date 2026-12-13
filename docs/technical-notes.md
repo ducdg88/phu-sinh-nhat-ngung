@@ -1,0 +1,15 @@
+# 浮生一隅 · Phù Sinh Nhất Ngung
+
+An interactive office based on [歸藏’s interactive lakeside garden](https://guizang-isle.op7418.chatgpt.site/). The author credit remains available in the activity menu and the three.js license is in garden.js. The SHA-256 of the original render bundle is 56b3ef5b8e1cacd7dc08005dbb60ea8ae8198ddc15320af4cdf60426a233aabb.
+
+Serve dist/ as static files. On devices with WebGL 2 the garden renders the articulated character via webgl-person.js. The procedural model and pose code in figure.js and the state machine in resident.js are shared with software.js. The latter draws over panorama.js and uses precalculated depth maps to hide occluded geometry. The web viewer has 48 panoramic views, 3 closeups and a portrait water texture per season. The Vietnamese control guide is in Huong-dan.txt.
+
+wildlife.js animates the pond and the tree birds. climate.js synchronizes the weather, shelter and season controls. office.js stores the project links, checklist and timer locally in the browser. Optional public HTTPS JSON status feeds must allow CORS and return a string status and optionally a numeric progress in [0,100].
+
+music.js uses the official SoundCloud widget for the public ducwebpz profile. The local track lotus.mp3 is an original looping instrumental for offline use and playback failures. Its synthesis source is lotus.py (NumPy and SciPy, generating a stereo WAV to encode as MP3). No external tracks or portrait images are packaged.
+
+Run python3 make-offline.py to rebuild Guizang-Isle.zip after editing the contents of dist/. The standalone archive includes the WebGL 2 scene, local soundtrack and a compact copy of the turntable with 16 panoramic views and 3 closeups per season. Extract it and open index.html.
+
+Run node check.mjs, node test-music.mjs and node test-motion.mjs to verify the original scene, panorama assets, depth maps, resident behavior, triangle buffers and player logic. The music tests simulate SoundCloud widget callbacks. Check live playback, transitions and the controls in a browser when changing widget integration.
+
+Navigation follows the thirteen measured treads and two paths from the porch. The daybed and pavilion are separate branches. The resident can reverse only on a connected edge and tests cover interruptions and door, desk, rail and daybed clearances. SoundCloud loads only after a playback request. The music control defaults to 15 percent for new listeners and both audio sources are off at startup.

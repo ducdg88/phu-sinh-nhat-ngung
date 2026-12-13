@@ -1,0 +1,174 @@
+/* Camera-matched CPU renderer. Water, wildlife, props and actors share the 3D
+   projection of the garden. Each view has an independent occlusion texture. */
+(() => {
+  const {abs,min,max,round,cos,sin,PI,ceil,floor}=Math;
+  const projected=new Float32Array(160000*3);
+  const canvas=()=>document.createElement('canvas');
+  const surface=canvas(),bg=surface.getContext('2d');
+  const layers=new Map();
+  const closeups=[[.215,.255,8.7,-.87,.714,3.41],[-.245,.325,6.55,-1.11,2.72,-.52],[1.182,.213,6.11,.27,2.82,-1.06]];
+  function layer(id){
+    if(layers.has(id))return layers.get(id);
+    const [name,season,frame]=id.split('-'),key=name+frame;
+    const image=new Image(),mask=new Image(),water=new Image();
+    water.src='views/water-'+season+'.webp';
+    image.src='views/'+id+'.webp';
+    mask.src=window.depthImages?.[key]||'depth/'+key+'.png';
+    const promise=Promise.all([image.decode(),mask.decode(),water.decode()]).then(()=>{
+      const c=canvas();c.width=mask.width;c.height=mask.height;
+      const g=c.getContext('2d');g.drawImage(mask,0,0);
+      const map=g.getImageData(0,0,c.width,c.height);
+      return {id,image,map,water,near:name==='near',frame:+frame};
+    }).catch(()=>{layers.delete(id);return null});
+    if(layers.size>=10)layers.delete(layers.keys().next().value);
+    layers.set(id,promise);return promise
+  }
+  let last='',rippleRows=[],camera;
+  function prepare(view,w,h,zoom,tilt,dpr){
+    const key=[view.id,w,h,zoom,tilt,dpr].join('/');
+    if(last===key)return camera;
+    last=key;
+    const {image,map,near,frame}=view;
+    const [az,angle,distance,ox,oy,oz]=near?closeups[frame]:[frame*PI/24,.304,39,0,2.12,0];
+    const width=near?max(w,h*1.5):max(w,min(h*1.5,1.166*w))*zoom;
+    const height=width/1.5,centerX=w*.5+(near&&w<h?(frame===2?-.057:frame===0?.041:0)*width:0),centerY=h*.5+(near?0:tilt*h);
+    const top=centerY-height/2,left=centerX-width/2;
+    const focal=height/(2*Math.tan(PI*.05));
+    const size=min(1.75,dpr);
+    surface.width=round(w*size);surface.height=round(h*size);
+    bg.setTransform(size,0,0,size,0,0);
+    bg.imageSmoothingQuality='medium';
+    bg.drawImage(image,left,top,width,height);
+    if(top>0||top+height<h){
+      // Feather the lake edge into the season's own portrait water pass.
+      const blend=bg.createLinearGradient(0,top,0,top+height);
+      blend.addColorStop(0,'transparent');blend.addColorStop(.092,'black');
+      blend.addColorStop(.849,'black');blend.addColorStop(1,'transparent');
+      bg.globalCompositeOperation='destination-in';
+      bg.fillStyle=blend;bg.fillRect(0,0,w,h);
+      bg.globalCompositeOperation='destination-over';
+      const scale=max(w/view.water.width,h/view.water.height),wb=view.water.width*scale,hb=view.water.height*scale;
+      bg.drawImage(view.water,(w-wb)/2,(h-hb)/2,wb,hb);
+      bg.globalCompositeOperation='source-over';
+    }
+    const dx=map.width/width,dy=map.height/height;
+    const lookup=(x,y)=>{
+      const j=floor((x-left)*dx),k=floor((y-top)*dy);
+      if(k<0||k>=map.height||j<0||j>=map.width)return 0;
+      return map.data[(k*map.width+j)*4]
+    };
+    rippleRows=[];
+    const stride=max(4,round(h/165));
+    for(let y=0;y<h;y+=stride){
+      let run=-1;
+      for(let x=0;x<w+12;x+=12){
+        const lake=x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
+        if(lake&&run<0)run=x;
+        if(!lake&&run>=0){
+          if(x-run>24)rippleRows.push([run,y,min(x,w)-run,stride]);
+          run=-1
+        }
+      }
+    }
+    camera={dx,dy,near,centerX,centerY,focal,width,height,distance,ox,oy,oz,ca:cos(angle),sa:sin(angle),q:sin(az),c:cos(az),map,lookup,size};
+    return camera
+  }
+  function flow(paint,w,h,cam,t){
+    paint.drawImage(surface,0,0,w,h);
+    const r=cam.size;
+    for(const [x,y,len,step] of rippleRows){
+      const a=y/h;const power=.34+1.4*a;
+      const u=power*(sin(y*.237-t*1.79)+.47*sin(y*.054+t*.865)+.32*sin(y*.743+t*3.62));
+      const v=power*(.52*cos(y*.163+t*1.74)+.75*sin(y*.56+t));
+      paint.drawImage(surface,(x+u)*r,(y+v)*r,len*r,step*r,x,y,len,step)
+    }
+    for(let i=0;i<345;i++){
+      const x=(i*199.61+12*sin(t*.26+i)+t*3.1)%w,y=h*((i*.61833)%1)+.98*cos(t*2.42+i);
+      if(cam.lookup(x,y))continue;
+      const alpha=max(0,sin(i*3.6+t*(1.6+.83*sin(i))))**8;
+      if(alpha<.052)continue;
+      paint.fillStyle='rgba(247,245,209,'+(.39*alpha)+')';
+      paint.fillRect(x,y,alpha*(1.3+5*y/h),1.15)
+    }
+  }
+  // Avoid re-uploading a full-screen temporary canvas for every small bird
+  // and fish. Independent buffers grow in blocks as the camera changes.
+  const buffers=new Map();
+  function rasterBuffer(w,h){
+    const key=w<=192&&h<=192?0:w<=640&&h<=540?1:2;
+    let buf=buffers.get(key);
+    if(!buf||buf.tmp.width<w||buf.tmp.height<h){
+      const tmp=canvas();
+      tmp.width=max(buf?.tmp.width||0,ceil(w/64)*64);
+      tmp.height=max(buf?.tmp.height||0,ceil(h/64)*64);
+      const ctx=tmp.getContext('2d',{willReadFrequently:true});
+      const imgData=ctx.createImageData(tmp.width,tmp.height);
+      const depth=new Float32Array(tmp.width*tmp.height);
+      buf={tmp,ctx,imgData,depth,lut:new Int32Array(tmp.width)};buffers.set(key,buf)
+    }
+    return buf
+  }
+  const target=({paint,s,view,zoom,tilt,dpr})=>{
+    const h=innerHeight,w=innerWidth;
+    const cam=prepare(view,w,h,zoom,tilt,dpr);
+    const {c,q,ca,sa,ox,oy,oz,distance,focal,centerX,centerY,map,dx,dy}=cam;
+    flow(paint,w,h,cam,s.t);
+    const {vertices:v,colors,parts}=window.LakeModel(s,true);
+    for(const {tag,start,end} of parts){
+      const pool=tag==='pool';
+      if(view.near&&((view.frame===0&&tag==='deck')||(view.frame!==0&&tag==='pier')))continue;
+      let west=w,north=h,east=0,south=0,behind=false;
+      for(let i=start;i<end;i+=3){
+        const x=v[i]-ox,y=v[i+1]-oy,z=v[i+2]-oz,u=x*q+z*c,z0=ca*u+sa*y;
+        if(distance-z0<.35){behind=true;break}
+        const k=focal/(distance-z0),px=centerX+(x*c-z*q)*k,py=centerY-(y*ca-u*sa)*k;
+        projected[i]=px;projected[i+1]=py;projected[i+2]=!pool&&v[i+1]<0?-500:(z0+10)*12;
+        if(pool){
+          projected[i]+=sin(py*.51+s.t*2.6)*.68;
+          projected[i+1]+=sin(py*.84+px*.09-s.t*2.28)*.52
+        }
+        west=min(west,px);north=min(north,py);east=max(east,px);south=max(south,py)
+      }
+      if(behind)continue;
+      west=max(0,floor(west)-1);north=max(0,floor(north)-1);
+      const bw=min(w,ceil(east)+1)-west,bh=min(h,ceil(south)+1)-north;
+      if(bw<=0||bh<=0)continue;
+      const ss=min(tag==='land'?1:pool?1.4:1.9,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
+      const W=ceil(bw*ss),H=ceil(bh*ss);
+      const {tmp,ctx,imgData,depth,lut}=rasterBuffer(W,H);
+      const dest=imgData.data;
+      const pitch=tmp.width;
+      for(let row=0;row<H;row++)dest.fill(0,4*pitch*row,4*(pitch*row+W));
+      const mw=map.width,mh=map.height;
+      for(let x=0;x<W;x++)lut[x]=floor(mw/2+(west-centerX+x/ss)*dx);
+      for(let y=0;y<H;y++){
+        const off=mw*floor(mh/2+(north-centerY+y/ss)*dy);
+        if(off<0||off>=mw*mh){depth.fill(0,y*pitch,y*pitch+W);continue}
+        for(let x=0;x<W;x++)depth[y*pitch+x]=lut[x]<0||lut[x]>=mw?0:map.data[(off+lut[x])*4]-(pool?.12:.54);
+      }
+    for(let i=start;i<end;i+=9){
+      const x=(projected[i]-west)*ss,y=(projected[i+1]-north)*ss,z=projected[i+2];
+      const a=(projected[i+3]-projected[i])*ss,b=(projected[i+4]-projected[i+1])*ss,d=(projected[i+6]-projected[i])*ss,e=(projected[i+7]-projected[i+1])*ss;
+      const det=a*e-b*d;
+      if(abs(det)<.03)continue;
+      const u0=max(0,ceil(x+min(0,a,d))),u1=min(W-1,x+max(0,a,d));
+      const v0=max(0,ceil(y+min(0,b,e))),v1=min(H-1,y+max(0,b,e));
+      const r=colors[i]*255,g=colors[i+1]*255,bl=colors[i+2]*255;
+      for(let yy=v0;yy<=v1;yy++)for(let xx=u0;xx<=u1;xx++){
+        const A=((xx-x)*e-(yy-y)*d)/det,B=((yy-y)*a-(xx-x)*b)/det;
+        if(A<0||B<0||A+B>1)continue;
+        const zz=z+(projected[i+5]-z)*A+(projected[i+8]-z)*B,j=yy*pitch+xx;
+        if(zz<depth[j])continue;
+        depth[j]=zz;
+        const p=j*4;
+        dest[p]=r;dest[p+1]=g;dest[p+2]=bl;dest[p+3]=255;
+      }
+    }
+      ctx.putImageData(imgData,0,0,0,0,W,H);
+      if(pool)paint.globalAlpha=.566+.103*sin(s.t*1.11+start);
+      paint.drawImage(tmp,0,0,W,H,west,north,W/ss,H/ss);
+      paint.globalAlpha=1
+    }
+  };
+  window.softwarePerson={target,layer}
+})();

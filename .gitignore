@@ -4,3 +4,5 @@ Thumbs.db
 *.log
 *.tmp.mp4
 __pycache__/
+
+/dist/Guizang-Isle.zip
