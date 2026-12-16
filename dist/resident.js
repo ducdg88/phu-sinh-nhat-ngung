@@ -176,6 +176,7 @@
     }
     function advanceTime(dt){
       s.t+=dt;
+      s.boat?.step(dt);
       const cover=s.shelter&&(s.pos[0]>-.46||s.pos[2]>1.32)?1:0;
       s.cover=Math.min(1,Math.max(0,s.cover+(cover?1:-1)*dt*2.3));
       if(move(dt))return s;

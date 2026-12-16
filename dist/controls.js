@@ -5,7 +5,8 @@
   const jobs=Array.from(menu.querySelectorAll('[data-job]'));
   let last='';
   function open(what){
-    for(const [box,key] of [[menu,'actions'],[panel,'list'],[sky,'sky-btn'],[office,'work']]){
+    window.lakeBoat?.stop();
+    for(const [box,key] of [[menu,'actions'],[panel,'list'],[sky,'sky-btn'],[office,'work'],[$('helm'),'sail']]){
       box.inert=what!==box;
       $(key).setAttribute('aria-expanded',String(what===box))
     }

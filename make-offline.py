@@ -11,7 +11,7 @@ with ZipFile(d/'Guizang-Isle.zip','w') as out:
         info.external_attr=0o100644 << 16
         out.writestr(info,data,compress_type=ZIP_DEFLATED,compresslevel=7)
     add('Huong-dan.txt',Path('Huong-dan.txt').read_bytes())
-    for name in ('index.html','ui.css','resident.js','controls.js','wildlife.js','climate.js','office.js','figure.js','webgl-person.js','music.js','lotus.mp3','garden.js'):
+    for name in ('index.html','ui.css','resident.js','controls.js','boat.js','wildlife.js','climate.js','office.js','figure.js','webgl-person.js','music.js','lotus.mp3','garden.js'):
         add(name)
     for i in range(4):add('views/water-'+str(i)+'.webp')
     maps={}

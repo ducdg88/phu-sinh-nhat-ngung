@@ -1,5 +1,10 @@
 # Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
+[**Tải bản có thuyền để lái thử**](https://github.com/ducdg88/phu-sinh-nhat-ngung/raw/refs/heads/thu-thuyen/Phu-Sinh-Lai-Thuyen.zip) · Giải nén, mở `index.html` rồi chọn **Thuyền**.
+
+![Bảng lái thuyền](docs/lai-thuyen.png)
+
+
 **Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Video và mốc thời gian](videos/README.md)
 
 **Phù Sinh Nhất Ngung** (浮生一隅) là góc làm việc trên trình duyệt với đồng hồ tính giờ, danh sách việc cần làm và nhạc nền. Mở dự án ở tab mới, giữ khu vườn bên hồ ở tab cũ và trở về khi muốn nghỉ tay.
@@ -42,6 +47,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 Nếu triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc. Trình duyệt hỗ trợ WebGL 2 cho phép xoay tự do. Khi WebGL 2 không khả dụng, bản web dùng 48 góc toàn cảnh mỗi mùa, bản ngoại tuyến gọn hơn dùng 16 góc. Cả hai có ba góc cận cảnh mỗi mùa.
+
+Chọn **Thuyền** để lái bằng WASD, phím mũi tên hoặc giữ các nút cảm ứng. Nhấn **Về bến** để đặt lại vị trí. Nếu máy chạy chậm, thêm `?lite=1` vào cuối địa chỉ trang để dùng chế độ nhẹ.
 
 ## Mã và tài nguyên
 

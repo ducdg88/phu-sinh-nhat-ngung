@@ -89,3 +89,11 @@
 #lake-ui #work[aria-expanded=true]{color:#173840;background:#ffe7ad}
 @media(max-width:480px){#lake-ui #sky-btn span{display:none}#lake-ui #sky-btn{padding:0;width:44px;min-height:44px}#lake-ui #work{min-height:44px;padding:0 11px}#lake-ui #play{padding-left:12px}#lake-ui .bar{gap:6px}}
 @media(max-width:352px){#lake-ui #work svg{display:none}#lake-ui #work{padding:0 8px}#lake-ui #play{padding:0 8px}#lake-ui .bar{gap:5px}}
+
+#lake-ui #helm{right:var(--x);bottom:calc(var(--bottom) + 58px);padding:6px 12px 12px;gap:4px}
+#lake-ui #helm .line button{padding:0 7px;font-size:.88rem}
+#helm .rudder{display:flex;gap:6px}
+#lake-ui #helm [data-dir]{touch-action:none;background:#ffffff14;border:1px solid #ffffff30;font-size:1.3rem;width:49px;border-radius:15px}
+#lake-ui #helm .held{background:#ffe6af;color:#102e35}
+#helm small{text-align:center;color:#dae6df;margin-top:5px}
+@media(max-width:900px){#lake-ui #helm:not([inert])~.decision:not([hidden]){bottom:var(--bottom);left:auto;right:var(--x);transform:none}#lake-ui:has(#helm:not([inert])~.decision:not([hidden])) .bottom{display:none}}

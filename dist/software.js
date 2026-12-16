@@ -144,7 +144,11 @@
       for(let y=0;y<H;y++){
         const off=mw*floor(mh/2+(north-centerY+y/ss)*dy);
         if(off<0||off>=mw*mh){depth.fill(0,y*pitch,y*pitch+W);continue}
-        for(let x=0;x<W;x++)depth[y*pitch+x]=lut[x]<0||lut[x]>=mw?0:map.data[(off+lut[x])*4]-(pool?.12:.54);
+        const row=y*pitch,bias=pool?.12:.54;
+        for(let x=0;x<W;x++){
+          const column=lut[x];
+          depth[row+x]=column<0||column>=mw?0:map.data[(off+column)*4]-bias;
+        }
       }
     for(let i=start;i<end;i+=9){
       const x=(projected[i]-west)*ss,y=(projected[i+1]-north)*ss,z=projected[i+2];
@@ -153,11 +157,13 @@
       if(abs(det)<.03)continue;
       const u0=max(0,ceil(x+min(0,a,d))),u1=min(W-1,x+max(0,a,d));
       const v0=max(0,ceil(y+min(0,b,e))),v1=min(H-1,y+max(0,b,e));
+      if(u0>u1||v0>v1)continue;
+      const dzA=projected[i+5]-z,dzB=projected[i+8]-z;
       const r=colors[i]*255,g=colors[i+1]*255,bl=colors[i+2]*255;
       for(let yy=v0;yy<=v1;yy++)for(let xx=u0;xx<=u1;xx++){
         const A=((xx-x)*e-(yy-y)*d)/det,B=((yy-y)*a-(xx-x)*b)/det;
         if(A<0||B<0||A+B>1)continue;
-        const zz=z+(projected[i+5]-z)*A+(projected[i+8]-z)*B,j=yy*pitch+xx;
+        const zz=z+dzA*A+dzB*B,j=yy*pitch+xx;
         if(zz<depth[j])continue;
         depth[j]=zz;
         const p=j*4;

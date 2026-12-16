@@ -128,8 +128,19 @@
   </section>
   <div class="bottom glass">
     <button id="actions" aria-expanded="false" aria-controls="activities" aria-label="Hoạt động và giỏ cá"><svg><use href="#i-creel"/></svg><span id="count">0</span><i></i><span id="status">Đang câu cá</span><svg class="tiny"><use href="#i-up"/></svg></button>
+    <button id="sail" aria-expanded="false" aria-controls="helm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20l-4 5H6zM12 16V2L4 13h8m3-8 5 8h-5z"/></svg>Thuyền</button>
     <button id="focus-person" aria-label="Theo dõi nhân vật" title="Theo dõi nhân vật" aria-pressed="false"><svg><use href="#i-focus"/></svg></button>
   </div>
+  <section id="helm" class="sheet" inert aria-label="Lái thuyền">
+    <div class="line"><strong>Lái thuyền</strong><button id="berth">Về bến</button><button data-close aria-label="Đóng bảng lái"><svg><use href="#i-x"/></svg></button></div>
+    <div class="rudder">
+      <button data-dir="left" aria-label="Rẽ trái">←</button>
+      <button data-dir="up" aria-label="Tiến">↑</button>
+      <button data-dir="down" aria-label="Lùi">↓</button>
+      <button data-dir="right" aria-label="Rẽ phải">→</button>
+    </div>
+    <small>Giữ nút, WASD hoặc phím mũi tên</small>
+  </section>
   <section id="activities" class="sheet" inert aria-label="Hoạt động">
     <div class="line"><strong>Một ngày bên hồ</strong><button data-close aria-label="Đóng hoạt động"><svg><use href="#i-x"/></svg></button></div>
     <div id="creel">Giỏ cá trống</div>
@@ -162,6 +173,7 @@
   <script src="wildlife.js"></script>
   <script src="figure.js"></script>
   <script src="controls.js"></script>
+  <script src="boat.js"></script>
   <script src="music.js"></script>
   <script src="climate.js"></script>
   <script src="office.js"></script>
@@ -172,7 +184,7 @@
         const e=document.createElement('script');
         e.src=src;e.onload=resolve;e.onerror=reject;document.body.append(e);
       });
-      try{gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
+      try{if(new URLSearchParams(location.search).get('lite')!=='1')gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
       if(gpu)document.body.dataset.gpu='yes';
       (gpu?load('garden.js').then(()=>load('webgl-person.js')):load('software.js').then(()=>load('panorama.js')))
         .catch(()=>{document.getElementById('notice').hidden=false});

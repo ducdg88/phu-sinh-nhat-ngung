@@ -372,10 +372,32 @@
       }
     })
   }
+  function skiff({x,z,yaw,speed},t){
+    group([x,.025+.018*sin(t*2),z],yaw,.014*sin(t*1.7),.025*sin(t*2.1),()=>{
+      lathe([[-.12,.22,.76],[.18,.39,1.13],[.22,.4,1.15,0,0,gold],
+        [.22,.34,1.04],[.065,.24,.84],[.065,0,0]],wood,16);
+      for(const end of [-1,1])box([0,.21,end*.47],.62,.048,.16,0xb27c48);
+      // A curved woven canopy and a red bow lantern.
+      for(const side of [-1,1])for(const end of [-1,1])
+        tube([side*.31,.18,end*.34-.17],[side*.31,.62,end*.34-.17],.024,wood,.024,5);
+      for(let i=-3;i<=3;i++)
+        group([.34*sin(i*.42),.58+.32*cos(i*.42),-.17],0,0,-i*.42,
+          ()=>box([0,0,0],.153,.04,1,i%2?jade:0x347f73));
+      tube([0,.13,.72],[0,.69,.72],.022,wood);
+      ball([0,.62,.72],.115,.14,.115,0xff5531,8,4,1.35);
+      const wake=abs(speed)*.12;
+      if(wake>.01)for(const side of [-1,1]){
+        const aft=-Math.sign(speed);
+        tube([side*.25,.035,.62*aft],[side*(.34+wake),.035,(1+wake)*aft],.022,light,.002,4);
+      }
+    });
+    mark('boat');
+  }
   function model(s,soft=false){
     length=0;start=0;point=identity;parts=[];
     fauna.water(s,soft);
     const pool=length/3;
+    if(s.boat)skiff(s.boat,s.t);
     fauna.land(s);
     if(s.pos[2]<1.45){dock(s);mark('pier');upper(s);furniture(s)}
     else{upper(s);furniture(s);mark('deck');dock(s)}

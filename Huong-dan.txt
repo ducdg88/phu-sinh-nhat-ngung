@@ -6,6 +6,12 @@ Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
 WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
 bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
 
+Lái thuyền
+
+Chọn Thuyền rồi giữ W/S hoặc ↑/↓ để tiến, lùi và A/D hoặc ←/→ để rẽ.
+Trên màn hình cảm ứng, giữ đồng thời nút di chuyển và nút rẽ.
+Chọn Về bến để đặt lại vị trí. Đóng bảng để dừng và trả phím cho góc nhìn.
+
 Một ngày bên hồ
 
 • Lúc mở trang, nhạc và tiếng vườn đều tắt. Bấm Phát nhạc hoặc phím P
