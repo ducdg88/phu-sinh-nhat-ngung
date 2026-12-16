@@ -32,6 +32,7 @@
     this.x=x*scale;this.z=z*scale;
   }};
   reset();
+  if(new URLSearchParams(location.search).get('boat')==='1')open(panel);
   document.getElementById('sail').onclick=()=>{
     if(!panel.inert)return open(null);
     focus(false);open(panel);
