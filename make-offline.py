@@ -13,7 +13,9 @@ with ZipFile(d/'Guizang-Isle.zip','w') as out:
     add('Huong-dan.txt',Path('Huong-dan.txt').read_bytes())
     for name in ('index.html','ui.css','resident.js','controls.js','boat.js','wildlife.js','climate.js','office.js','figure.js','webgl-person.js','music.js','lotus.mp3','garden.js'):
         add(name)
-    for i in range(4):add('views/water-'+str(i)+'.webp')
+    add('views/thu.jpg')
+    for i in range(4):
+        for layer in ('water','bank'):add(f'views/{layer}-{i}.webp')
     maps={}
     for a in ['lake','near']:
         for angle in (range(0,48,3) if a=='lake' else range(3)):

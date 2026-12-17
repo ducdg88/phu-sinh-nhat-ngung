@@ -90,10 +90,20 @@
 @media(max-width:480px){#lake-ui #sky-btn span{display:none}#lake-ui #sky-btn{padding:0;width:44px;min-height:44px}#lake-ui #work{min-height:44px;padding:0 11px}#lake-ui #play{padding-left:12px}#lake-ui .bar{gap:6px}}
 @media(max-width:352px){#lake-ui #work svg{display:none}#lake-ui #work{padding:0 8px}#lake-ui #play{padding:0 8px}#lake-ui .bar{gap:5px}}
 
-#lake-ui #helm{right:var(--x);bottom:calc(var(--bottom) + 58px);padding:6px 12px 12px;gap:4px}
-#lake-ui #helm .line button{padding:0 7px;font-size:.88rem}
+#lake-ui #sail{grid-column:1/-1;color:#ffe7b7}
+#lake-ui #helm{right:var(--x);bottom:var(--bottom);padding:6px 12px 12px;gap:4px;background:rgba(13,37,44,.76)}
+#lake-ui #helm .line button{width:auto;min-height:38px;padding:0 6px;font-size:.88rem}
+#lake-ui #helm .line strong{font-size:.98rem}
+#lake-ui #berth{color:#ffe7b7}
 #helm .rudder{display:flex;gap:6px}
-#lake-ui #helm [data-dir]{touch-action:none;background:#ffffff14;border:1px solid #ffffff30;font-size:1.3rem;width:49px;border-radius:15px}
+#lake-ui #helm [data-dir]{touch-action:none;background:#ffffff14;border:1px solid #ffffff30;width:49px;border-radius:50%}
+#helm [data-dir=left] svg{transform:rotate(-90deg)}
+#helm [data-dir=right] svg{transform:rotate(90deg)}
+#helm [data-dir=down] svg{transform:rotate(180deg)}
 #lake-ui #helm .held{background:#ffe6af;color:#102e35}
 #helm small{text-align:center;color:#dae6df;margin-top:5px}
-@media(max-width:900px){#lake-ui #helm:not([inert])~.decision:not([hidden]){bottom:var(--bottom);left:auto;right:var(--x);transform:none}#lake-ui:has(#helm:not([inert])~.decision:not([hidden])) .bottom{display:none}}
+@media(max-width:590px){#lake-ui #helm{bottom:calc(var(--bottom) + 55px);right:50%;translate:50% 0}}
+@media(max-height:440px){#lake-ui #helm small{display:none}#lake-ui #helm{bottom:var(--bottom);right:var(--x);translate:none}}
+#garden{transition:filter .8s ease}
+body[data-light=dusk] #garden{filter:sepia(.34) saturate(1.28) brightness(.95)}
+body[data-light=lantern] #garden{filter:saturate(.91) brightness(.74) contrast(1.14)}

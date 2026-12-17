@@ -16,6 +16,8 @@
   }
   const dock=extend([],[[-.84,.237,2.64]]);
   paths.fish=extend(dock,[[-.787,.237,2.969],[-.845,.237,3.225]]);
+  // Walk past the fishing stool, step over the gunwale and down to the floorboards.
+  paths.boat=extend(paths.fish,[[-.704,.237,3.79],[-.704,.266,4.068],[-.704,.205,4.32],[-.704,.088,4.59]]);
   paths.cook=extend(dock,[[-1.083,.237,2.69]]);
   const stones=extend(dock,[
     [-.806,.237,2.025],[-.79,.255,1.88],[-.389,.412,1.65],[-.044,.546,1.658],
@@ -31,8 +33,8 @@
   const porch=extend(stairs,[[.98,2.346,-.456],[.977,2.346,-.16],[.837,2.346,-.065],[.15,2.346,-.066]],'porch');
   paths.hall=extend(porch,[[.16,2.351,-.275],[.166,2.427,-.503],[.054,2.427,-.811],[.087,2.427,-1.025],[.192,2.45,-1.156],[.279,2.47,-1.182]],'door');
   paths.tree=paths.sleep=extend(porch,[[-.475,2.346,-.057],[-1.127,2.346,-.047]],'porch');
-  const seats={fish:[-1.09,.237,3.42],cook:[-1.38,.237,2.565],hall:[.279,2.427,-1.182],tree:[-1.126,2.566,-.531],sleep:[-1.126,2.566,-.531]};
-  const orientations={fish:.68,cook:-.405,tree:.196,hall:1.1,sleep:0};
+  const seats={boat:[-.81,.088,4.59],fish:[-1.09,.237,3.42],cook:[-1.38,.237,2.565],hall:[.279,2.427,-1.182],tree:[-1.126,2.566,-.531],sleep:[-1.126,2.566,-.531]};
+  const orientations={boat:Math.PI/2,fish:.68,cook:-.405,tree:.196,hall:1.1,sleep:0};
 
   // Same masonry dimensions as the hexagonal pavilion. Only bays 0 and 5
   // are open. The other four have solid low railings between their columns.
@@ -55,21 +57,30 @@
     const bed=Math.hypot(Math.max(0,Math.abs(x+1.215)-.568),Math.max(0,Math.abs(z+.523)-.274));
     return Math.min(nearest,desk,bed)
   };
-  const labels={tree:'Làm việc dưới cây',hall:'Làm việc trong đình',sleep:'Ngủ dưới cây',cook:'Nấu ăn'};
-  const walking={fish:'Ra bến câu',cook:'Đi nấu ăn',sleep:'Về gốc cây',tree:'Đến gốc cây',hall:'Đi lên đình'};
+  const labels={boat:'Chèo thuyền',tree:'Làm việc dưới cây',hall:'Làm việc trong đình',sleep:'Ngủ dưới cây',cook:'Nấu ăn'};
+  const walking={boat:'Ra thuyền',fish:'Ra bến câu',cook:'Đi nấu ăn',sleep:'Về gốc cây',tree:'Đến gốc cây',hall:'Đi lên đình'};
   const names=['Cá diếc','Cá koi','Cá chép','Cá trắm'];
   const stages={bait:'Móc mồi',cast:'Thả câu',wait:'Đang câu cá',reel:'Kéo cần',catch:'Vừa câu được',release:'Thả cá',keep:'Cất cá vào giỏ'};
   const periods={bait:3.3,cast:1.65,wait:9.4,reel:1.55,catch:6.3,release:1.42,keep:1.3};
   const cycle=['fish','fish','cook','sleep','tree','hall'];
   const catches=[0,1,2,3,1,0,2,1,3];
-  function create(){
+  function create(initial='fish'){
     const s={mode:'auto',job:'fish',stage:'bait',age:0,t:0,step:0,walk:0,pos:seats.fish,yaw:orientations.fish,kind:0,bag:[],released:0,cooked:0,follow:false,
       season:0,rest:1,recline:0,quilt:0,cover:0,gear:false,arrival:1,grade:0,pose:'fish',blocked:false};
     let node=paths.fish.at(-1),edge=null,progress=0,phase=0,caught=0,invitation='',effect=null;
+    if(initial==='tree'){
+      node=paths.tree.at(-1);
+      Object.assign(s,{mode:'tree',job:'tree',stage:'tree',pose:'tree',pos:seats.tree,yaw:orientations.tree})
+    }
     let strideIndex=0,placement=1;
     function stage(k){s.stage=k;s.age=0}
     function go(job){
-      if(s.shelter)job='hall';
+      // Finish the crossing before walking to a new activity.
+      if(s.boat?.afloat){
+        s.boat.destination=job==='boat'?null:job;
+        return;
+      }
+      if(s.shelter&&job!=='boat')job='hall';
       if(s.job===job&&s.walk)return;
       if(s.job===job&&job==='hall')return;
       s.leaving=!!s.pose&&s.pose!==job;s.job=job;stage(job==='fish'?'bait':job);
@@ -176,8 +187,15 @@
     }
     function advanceTime(dt){
       s.t+=dt;
-      s.boat?.step(dt);
-      const cover=s.shelter&&(s.pos[0]>-.46||s.pos[2]>1.32)?1:0;
+      const docked=s.boat?.step(dt,s);
+      if(docked)go(docked);
+      if(s.boat?.afloat){
+        s.age+=dt;
+        s.pos=[s.boat.x,seats.boat[1],s.boat.z];
+        s.yaw=s.boat.yaw;
+        return s;
+      }
+      const cover=s.shelter&&s.job!=='boat'&&(s.pos[0]>-.46||s.pos[2]>1.32)?1:0;
       s.cover=Math.min(1,Math.max(0,s.cover+(cover?1:-1)*dt*2.3));
       if(move(dt))return s;
       s.age+=dt;
@@ -202,6 +220,7 @@
     function info(){
       const count=names.map((n,i)=>[n,s.bag.filter(k=>k===i).length]).filter(pair=>pair[1]).map(([name,n])=>name+' × '+n).join(' · ');
       let message=s.shelter?(s.walk?'Đi vào đình':s.snowing?'Trú tuyết trong đình':'Trú mưa trong đình'):s.walk?walking[s.job]:labels[s.job]||stages[s.stage];
+      if(s.job==='boat')message=s.boat?.destination?'Về bến':s.walk?'Ra thuyền':labels.boat;
       if(s.blocked)message='Đang dừng ở lối đi';
       else if(s.leaving)message=s.pose==='sleep'&&s.quilt>.1?'Gấp chăn':'Đứng dậy';
       else if(s.pose&&s.rest<.86)message='Ngồi xuống';
@@ -214,6 +233,7 @@
     function shelter(value){
       if(!!s.shelter===value)return;
       s.shelter=value;
+      if(s.mode==='boat')return;
       if(value){if(s.stage==='catch')decide(false);go('hall')}
       else go(s.mode==='work'?'tree':s.mode==='auto'?cycle[phase]:s.mode)
     }

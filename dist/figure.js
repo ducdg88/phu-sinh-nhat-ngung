@@ -28,7 +28,28 @@
     };
     body();point=outer;
   }
+  // Split triangles at the lake plane so neither the oar nor a diving animal
+  // pops out of the depth buffer when just one vertex crosses the surface.
+  let waterSide=0;
   function tri(a,b,c,col,glow=1){
+    if(waterSide&&(waterSide*a[1]<0||waterSide*b[1]<0||waterSide*c[1]<0)){
+      const clipped=[];
+      let prev=c;
+      for(const p of [a,b,c]){
+        const inside=p[1]*waterSide>=0;
+        if(inside!==(prev[1]*waterSide>=0)){
+          const cut=lerp(prev,p,prev[1]/(prev[1]-p[1]));
+          cut[1]=0;clipped.push(cut)
+        }
+        if(inside)clipped.push(p);
+        prev=p;
+      }
+      for(let i=2;i<clipped.length;i++)face(clipped[0],clipped[i-1],clipped[i],col,glow);
+      return
+    }
+    face(a,b,c,col,glow)
+  }
+  function face(a,b,c,col,glow){
     const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],x=c[0]-a[0],y=c[1]-a[1],z=c[2]-a[2];
     const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x;
     const norm=1/sqrt(nx*nx+ny*ny+nz*nz+1e-18);
@@ -372,46 +393,167 @@
       }
     })
   }
-  function skiff({x,z,yaw,speed},t){
-    group([x,.025+.018*sin(t*2),z],yaw,.014*sin(t*1.7),.025*sin(t*2.1),()=>{
-      lathe([[-.12,.22,.76],[.18,.39,1.13],[.22,.4,1.15,0,0,gold],
-        [.22,.34,1.04],[.065,.24,.84],[.065,0,0]],wood,16);
-      for(const end of [-1,1])box([0,.21,end*.47],.62,.048,.16,0xb27c48);
-      // A curved woven canopy and a red bow lantern.
-      for(const side of [-1,1])for(const end of [-1,1])
-        tube([side*.31,.18,end*.34-.17],[side*.31,.62,end*.34-.17],.024,wood,.024,5);
-      for(let i=-3;i<=3;i++)
-        group([.34*sin(i*.42),.58+.32*cos(i*.42),-.17],0,0,-i*.42,
-          ()=>box([0,0,0],.153,.04,1,i%2?jade:0x347f73));
-      tube([0,.13,.72],[0,.69,.72],.022,wood);
-      ball([0,.62,.72],.115,.14,.115,0xff5531,8,4,1.35);
-      const wake=abs(speed)*.12;
-      if(wake>.01)for(const side of [-1,1]){
-        const aft=-Math.sign(speed);
-        tube([side*.25,.035,.62*aft],[side*(.34+wake),.035,(1+wake)*aft],.022,light,.002,4);
+  // Bent strakes share the same stem and sheer line, including the inside rim.
+  function skiff(t,lights){
+    const hull=(u,side,height,flare)=>{
+      const width=.414*(1-abs(u)**2.38)+.014;
+      return point(side*width*flare,height+(.09+.12*height)*u**4+.056*max(u,0)**6,1.41*u)
+    };
+    const section=[[-.11,.58],[.012,.78,0x3d2d25],[.083,.89,0x563625],[.138,.94,0x936041],
+      [.153,.96,0x482d26],[.183,.98,0x28534f],[.196,1,0xd3a15c],[.224,1,0x633d2c],
+      [.224,.91,0xc48c53],[.193,.9,0x744632],[.079,.81,0x916543]];
+    for(const side of [-1,1]){
+      let prev;
+      for(let i=-12;i<=12;i++){
+        const u=i/12,ring=section.map(([height,flare])=>hull(u,side,height,flare));
+        if(prev)for(let j=1;j<ring.length;j++){
+          const col=section[j][2],grain=.98+.038*sin(47*u+4*j);
+          tri(prev[j-1],prev[j],ring[j],col,grain);
+          tri(prev[j-1],ring[j],ring[j-1],col,grain);
+        }
+        if(prev){
+          const a=hull(u-1/12,side,.079,0),c=hull(u,side,.079,0);
+          const plank=i%2?0x8c5c3d:0x996a45;
+          tri(a,prev.at(-1),ring.at(-1),plank);tri(a,ring.at(-1),c,plank)
+        }
+        prev=ring;
       }
+      // Pegs, brass end caps and a low bench.
+      for(let k=-3;k<=3;k++)ball([side*(.403-.012*k*k),.205,k*.282],.012,.011,.013,gold,5,3);
+      for(const z of [0,.72])box([side*(z?.214:.311),.147,z],.04,.135,.151,wood);
+      tube([0,.13,side*1.31],[0,side>0?.47:.409,side*1.436],.057,0x573427,.036);
+      ball([0,side>0?.47:.409,side*1.436],.044,.025,.041,gold,7,3)
+    }
+    box([0,.216,0],.779,.036,.194,0x955d3b);
+    box([0,.218,.709],.612,.03,.169,0xb17e4d);
+    box([0,.244,0],.334,.026,.186,0x405754);
+    // A short split-bamboo awning over the luggage, clear of the rower's head.
+    const arch=(i,z)=>[.321*sin(i*PI/16),.222+.467*cos(i*PI/16),z];
+    for(let j=-8;j<8;j++){
+      const a=arch(j,-.367),b=arch(j+1,-.367),c=arch(j,-.979),d=arch(j+1,-.979);
+      const reed=[0xb68b54,0xa87746,0xc49053,0xb4814b][(j+8)%4];
+      tri(point(...a),point(...c),point(...b),reed);
+      tri(point(...b),point(...c),point(...d),reed);
+      tube(a,c,.006,0x704a2e,.006,4);
+    }
+    for(const z of [-.367,-.56,-.789,-.979]){
+      const rim=z===-.367||z===-.979;
+      chain(Array.from({length:17},(_,i)=>arch(i-8,z)),rim?.019:.011,rim?0x412c24:0x614534,5);
+    }
+    for(const side of [-1,1]){
+      tube([side*.321,.223,-.332],[side*.321,.223,-1.007],.018,wood);
+      for(let j=0;j<3;j++)tube([side*.321,.223,-.39-j*.023],[side*.321,.223,-.4-j*.023],.021,gold,.021,5)
+    }
+    group([.035,.105,-.616],.45,0,0,()=>scale(.71,()=>basket([0,0,0],t)));
+    // Hanging silk lantern with lacquer caps and a tassel on the bow.
+    tube([0,.17,1.02],[0,.717,1.06],.018,0x422825,.012);
+    tube([0,.698,1.008],[0,.718,1.312],.015,wood,.01);
+    group([0,.714,1.237],0,.081*sin(t*2.31),.075*cos(t*2.55),()=>{
+      if(lights)lights.push(point(0,-.175,0));
+      tube([0,0,0],[0,-.08,0],.006,gold);
+      lathe([[-.29,.052,.052],[-.263,.075,.075],[-.221,.094,.094],[-.146,.092,.092],[-.101,.068,.068],[-.083,.048,.048]],0xd84623,14,.14,1.34);
+      for(const y of [-.29,-.083])tube([0,y-.012,0],[0,y+.012,0],.061,gold,.061,10);
+      tube([0,-.301,0],[0,-.392,0],.007,red,.02);
+      ball([0,-.316,0],.013,.013,.013,gold,5,3)
     });
-    mark('boat');
+  }
+
+  // Both hands and the blade share one rigid shaft. The pull travels aft while
+  // the submerged blade is loaded, then the wrists lift it clear on recovery.
+  function paddlePose(b){
+    const f=b.effort,reach=cos(b.stroke)*f,dip=sin(b.stroke)*f;
+    const top=[-.063,.805-.075*dip,.31+.123*reach];
+    const dx=-.768+.066*dip,dz=-.13+.4*reach;
+    const dy=-sqrt(1-dx*dx-dz*dz);
+    const shaft=l=>add(top,l*dx,l*dy,l*dz);
+    return {top,grip:shaft(.412),shaft,reach};
+  }
+  function paddle({shaft}){
+    tube(shaft(-.064),shaft(1.256),.022,0x613d28,.027);
+    tube(shaft(.474),shaft(.512),.025,gold);
+    tube(shaft(1.07),shaft(1.113),.029,gold);
+    const rows=[[1.12,.025],[1.245,.079],[1.497,.09],[1.535,.056]];
+    let prev;
+    for(const [l,r] of rows){
+      const p=shaft(l),q=shaft(l+.05),a=Math.atan2(q[2]-p[2],p[1]-q[1]);
+      const row=[point(p[0],p[1]+r*sin(a),p[2]+r*cos(a)),point(p[0]-.024,p[1],p[2]),
+        point(p[0],p[1]-r*sin(a),p[2]-r*cos(a)),point(p[0]+.024,p[1],p[2])];
+      if(prev)join(prev,row,0xb47941,4,.12);
+      prev=row;
+    }
+  }
+  function wake(b,t){
+    const f=b.effort;
+    for(const side of [-1,1]){
+      const direction=b.speed<0?-1:1;
+      for(let j=0;j<4;j++){
+        const d=(j+.5*(t%2))%4;
+        const foam=k=>{
+          const z=.942-(d+k)*.585;
+          return [side*(.455-.159*max(0,z)**2+.013*sin(t*4+j)+.17*f*max(0,-z)),.012,z*direction];
+        };
+        tube(foam(0),foam(.57),.003+f*.009,0xb7d5c7,.001,4)
+      }
+    }
+    if(f>.08){
+      const r=(b.stroke/turn%1+1)%1;
+      for(const a of [-1,1]){
+        const at=k=>[-.58+a*(.031+.215*r)*sin(k),.014,.26-r*.93+.155*r*cos(k)];
+        chain([at(.2),at(.9),at(1.9),at(2.7)],.012*(1-r)*f,0xdcf2ea,4)
+      }
+    }
   }
   function model(s,soft=false){
     length=0;start=0;point=identity;parts=[];
     fauna.water(s,soft);
+    if(s.boat?.visit){
+      waterSide=-1;fauna.dolphin(s.boat,true);waterSide=0;
+    }
     const pool=length/3;
-    if(s.boat)skiff(s.boat,s.t);
+    const lights=s.light==='lantern'?[]:null;
+    if(lights)fauna.lanterns(s,lights);
+
     fauna.land(s);
     if(s.pos[2]<1.45){dock(s);mark('pier');upper(s);furniture(s)}
     else{upper(s);furniture(s);mark('deck');dock(s)}
-    const actorStart=length;
+    const b=s.boat;
+    const riding=b?.afloat;
+    let actorStart=length;
+    if(b){
+      mark(s.pos[2]<1.45?'deck':'pier');
+      const t=s.t,rock=b.channel;
+      waterSide=1;
+      group([b.x,0,b.z],b.yaw,0,0,()=>wake(b,t));
+      group([b.x,.011*rock*sin(t*2.43),b.z],b.yaw,.013*rock*sin(t*2.1),rock*(.019*cos(t*2.7)+.028*b.effort*sin(b.stroke)),()=>{
+        skiff(t,lights);
+        if(riding){
+          actorStart=length;
+          actor(s,true)
+        }
+      });
+      mark('boat');
+      if(b.visit)fauna.dolphin(b,false);
+      waterSide=0;
+    }
+    if(!riding){
+      if(b)actorStart=length;
+      actor(s,false);
+      mark('person');
+    }
+    return {vertices,colors,count:length/3,pool,parts,actorStart,lights}
+  }
+  function actor(s,riding){
+    const oar=riding?paddlePose(s.boat):null;
     const {t,pos,yaw,age,stage,kind}=s;
     const job=s.pose||s.job,moving=!s.pose,typing=!moving&&(job==='hall'||job==='tree'),sleep=!moving&&job==='sleep',cook=!moving&&job==='cook',fishing=!moving&&job==='fish';
     const step=s.step,breath=sin(t*2.4),lie=s.recline||0,bed=sleep||typing&&job==='tree';
     const strength=moving?s.strength??1:0;
-    group(pos,yaw,0,0,()=>scale(human,()=>{
+    group(riding?[0,pos[1],0]:pos,riding?0:yaw,0,0,()=>scale(human,()=>{
       const standing=moving?1:1-s.rest;
       const low=sleep?mix(.15,.091,lie):typing?(job==='hall'?.213:.145):.319;
       const hip=mix(low,.665+.017*abs(sin(step))*strength,standing);
       const swing=sin(step)*strength;
-      if(moving||s.rest>.9)disc([0,.008,.035],moving?.183:.281,moving?.115:.21,0x51372d);
+      if(!riding&&(moving||s.rest>.9))disc([0,.008,.035],moving?.183:.281,moving?.115:.21,0x51372d);
       if(moving&&s.gear)basket([.349,.381-.041*cos(step),-.139*swing],t);
       if(fishing&&s.rest>.84)basket([-.421,.012,.101],t);
       for(const a of [-1,1]){
@@ -455,11 +597,12 @@
       }
       const bait=fishing&&stage==='bait',casting=fishing&&stage==='cast',reel=fishing&&stage==='reel',caught=fishing&&stage==='catch',release=fishing&&stage==='release',keep=fishing&&stage==='keep';
       const raised=reel?ease(age/1.3):caught||release||keep?1:0;
-      const lean=typing?.125:cook?.174:bait?.19:fishing?.068-.135*raised:.036;
+      const lean=riding?.085+.175*oar.reach:typing?.125:cook?.174:bait?.19:fishing?.068-.135*raised:.036;
       const lift=hip+.005*breath;
       const rodBase=[.172,.599+.192*raised+.017*breath,.339];
       const hand=[-.157,.568+.16*raised,.304];
       let left=hand, right=rodBase;
+      if(riding){left=oar.grip;right=oar.top}
       if(typing){left=[-.093,.407+.012*sin(t*16),.354];right=[.084,.416+.015*sin(t*13),.351]}
       if(cook){right=[.114*cos(t*3),.606,.447+.05*sin(t*3)];left=[-.192,.44,.278]}
       if(bait){left=[-.022,.633,.375];right=[.046,.64+.023*sin(10*t),.38]}
@@ -475,7 +618,7 @@
         left=lerp(lerp([-.233,.46,.049],[-.146,.216,.175],s.rest),[.177,.264,.147],lie);
         right=lerp(lerp([.233,.46,.049],[.166,.215,.173],s.rest),[.339,.21,-.018],lie)
       }
-      group([0,lift,0],-.12*swing,lean,sleep?-1.36*lie:.035*swing,()=>{
+      group([0,lift,0],riding?-.17*oar.reach:-.12*swing,lean,sleep?-1.36*lie:.035*swing,()=>{
         const hem=mix(-.063,-.411,standing);
         lathe([[hem,.213,.18,.037],[hem+.024,.216,.18,.037,0,gold],[hem+.054,.213,.18,.036,0,0x3b6a65],[.048,.154,.139],[.103,.134,.114],[.317,.188,.117],[.391,.178,.101],[.432,.101,.082],[.443,0,0]],blue,22,.155);
         lathe([[.055,.15,.133],[.067,.151,.134,0,0,gold],[.117,.146,.13],[.125,.148,.128,0,0,gold]],red,18);
@@ -506,7 +649,7 @@
         const wrist=a>0?right:left;
         const normal=[a*.174,lift+.33,.033];
         const shoulder=sleep?lerp(normal,[.29,.207,.031+a*.107],lie):normal;
-        const elbow=sleep?lerp([a*.219,lift+.109,.085],[.195,.186,.021+.168*a],lie):moving?[a*.235,.783,-.09*swing*a+.014]:
+        const elbow=riding?[a*.251,lift+(a>0?.301:.146),.113+.111*oar.reach]:sleep?lerp([a*.219,lift+.109,.085],[.195,.186,.021+.168*a],lie):moving?[a*.235,.783,-.09*swing*a+.014]:
           [a*(typing?.245:.253+(a<0?.07*raised:0)),lift+.109+raised*(a<0?.215:.115),typing?.123:.122+(bait?.07:0)];
         tube(shoulder,elbow,.083,jade,.087,10);ball(shoulder,.085,.082,.083,jade);
         tube(elbow,wrist,.086,light,.069,12);ball(elbow,.088,.084,.088,light);
@@ -515,6 +658,7 @@
         ball(wrist,.053,.043,.058,skin);
         if(typing)for(let k=0;k<4;k++)tube(add(wrist,k*.016-.026,0,.012),add(wrist,k*.016-.026,-.012+.01*sin(t*19+k),.077),.009,skin);
       }
+      if(riding)paddle(oar);
       if(typing&&job==='hall'&&s.season===3&&s.rest>.88){
         // The wool wrap stays beneath the table and keyboard.
         ball([0,.229,.131],.321,.119,.161,0x7a2822,22,8);
@@ -557,8 +701,6 @@
         fish(p,[-.28+.395*sin(t*10),0,.14*sin(t*8)+(release?age*3:0)],kind,t,kind===1?.438:.376);
       }
     }));
-    mark('person');
-    return {vertices,colors,count:length/3,pool,parts,actorStart}
   }
   window.LakeModel=model;
 })();

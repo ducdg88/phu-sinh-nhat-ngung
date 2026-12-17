@@ -8,9 +8,14 @@ bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chu
 
 Lái thuyền
 
-Chọn Thuyền rồi giữ W/S hoặc ↑/↓ để tiến, lùi và A/D hoặc ←/→ để rẽ.
-Trên màn hình cảm ứng, giữ đồng thời nút di chuyển và nút rẽ.
-Chọn Về bến để đặt lại vị trí. Đóng bảng để dừng và trả phím cho góc nhìn.
+Mở giỏ hoạt động ở góc trái dưới, chọn Lên thuyền. Nhân vật sẽ đi
+xuống bến và ngồi vào khoang trước khi thuyền rời bờ.
+Giữ W/S hoặc ↑/↓ để tiến và lùi. Giữ A/D hoặc ←/→ để rẽ.
+Trên điện thoại có thể giữ đồng thời hai nút để vừa chèo vừa rẽ.
+Camera bám theo thuyền. Bấm khung ngắm cạnh giỏ để đổi gần hoặc xa.
+Nếu đã đóng bảng lái, mở giỏ rồi chọn Tiếp tục chèo.
+Chọn Về bến hoặc đổi hoạt động để thuyền đưa nhân vật về bờ.
+Thỉnh thoảng có cá heo bơi qua và nhảy khỏi mặt nước.
 
 Một ngày bên hồ
 
@@ -45,12 +50,14 @@ Công việc và nhạc nền
 
 Thời tiết
 
+• Chọn Ban ngày, Hoàng hôn hoặc Hoa đăng trong bảng góc trái trên.
 • Chạm biểu tượng góc trái trên để đổi mùa và chọn thời tiết. Ở chế độ
   Tự nhiên, nắng chuyển sang mưa hoặc tuyết rồi trời quang trở lại.
 • Chọn Đông và Nắng, mở giỏ rồi chọn Ngủ dưới cây để xem chăn mùa đông.
   Chăn được gấp lại trước khi nhân vật ngồi dậy. Lối đi trên hiên nối
   giường với cửa trước của đình và đầu cầu thang đá.
-• Khi mưa hoặc tuyết dày, nhân vật vào đình, bếp tắt và phản được phủ bạt.
+• Khi đang chèo, bạn có thể ngắm mưa hoặc tuyết đến lúc cập bến.
+• Trên đảo, khi mưa hoặc tuyết dày, nhân vật vào đình, bếp tắt và phản được phủ bạt.
   Khi tạnh, nhân vật trở về hoạt động đã chọn. Bạn có thể bật tự chuyển mùa.
 
 Khám phá khu vườn 3D

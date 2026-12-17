@@ -72,6 +72,7 @@
   <style>
     #vista, #veil { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; }
     #vista {z-index:0}
+    @media(max-aspect-ratio:1/1){#vista{object-fit:contain;background:center / 100% 100% url(views/bank-2.webp)}}
     #veil {z-index:0; opacity:0}
     canvas {background:transparent}
     body[data-gpu] canvas {opacity:0}
@@ -93,7 +94,7 @@
   </noscript>
   <picture>
 
-    <img id="vista" src="views/lake-0-0.webp" alt="" fetchpriority="high" draggable="false">
+    <img id="vista" src="views/thu.jpg" alt="" fetchpriority="high" draggable="false">
   </picture>
   <canvas lang="zh-CN" id="garden" aria-label="一座可以游赏的湖心庭园" tabindex="0"></canvas>
   <canvas id="climate" aria-hidden="true"></canvas>
@@ -105,6 +106,7 @@
     <div class="line"><strong>Mùa và thời tiết</strong><button data-close aria-label="Đóng thời tiết"><svg><use href="#i-x"/></svg></button></div>
     <div class="choices seasons"><button data-season="0">Xuân</button><button data-season="1">Hạ</button><button data-season="2">Thu</button><button data-season="3">Đông</button></div>
     <div class="choices sky-modes"><button data-weather="auto">Tự nhiên</button><button data-weather="sun">Nắng</button><button data-weather="rain" id="precip">Mưa</button></div>
+    <div class="choices sky-modes" aria-label="Ánh sáng" role="group"><button data-light="day">Ban ngày</button><button data-light="dusk">Hoàng hôn</button><button data-light="lantern">Hoa đăng</button></div>
     <label class="switch"><input type="checkbox" id="sky-rotate"> Tự chuyển bốn mùa</label>
     <span id="weather-tip" class="foot"></span>
   </section>
@@ -128,23 +130,23 @@
   </section>
   <div class="bottom glass">
     <button id="actions" aria-expanded="false" aria-controls="activities" aria-label="Hoạt động và giỏ cá"><svg><use href="#i-creel"/></svg><span id="count">0</span><i></i><span id="status">Đang câu cá</span><svg class="tiny"><use href="#i-up"/></svg></button>
-    <button id="sail" aria-expanded="false" aria-controls="helm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20l-4 5H6zM12 16V2L4 13h8m3-8 5 8h-5z"/></svg>Thuyền</button>
     <button id="focus-person" aria-label="Theo dõi nhân vật" title="Theo dõi nhân vật" aria-pressed="false"><svg><use href="#i-focus"/></svg></button>
   </div>
   <section id="helm" class="sheet" inert aria-label="Lái thuyền">
-    <div class="line"><strong>Lái thuyền</strong><button id="berth">Về bến</button><button data-close aria-label="Đóng bảng lái"><svg><use href="#i-x"/></svg></button></div>
+    <div class="line"><strong id="helm-title">Lên thuyền</strong><button id="berth">Về bến</button><button data-close aria-label="Đóng bảng lái"><svg><use href="#i-x"/></svg></button></div>
     <div class="rudder">
-      <button data-dir="left" aria-label="Rẽ trái">←</button>
-      <button data-dir="up" aria-label="Tiến">↑</button>
-      <button data-dir="down" aria-label="Lùi">↓</button>
-      <button data-dir="right" aria-label="Rẽ phải">→</button>
+      <button data-dir="left" aria-label="Rẽ trái"><svg><use href="#i-up"/></svg></button>
+      <button data-dir="up" aria-label="Tiến"><svg><use href="#i-up"/></svg></button>
+      <button data-dir="down" aria-label="Lùi"><svg><use href="#i-up"/></svg></button>
+      <button data-dir="right" aria-label="Rẽ phải"><svg><use href="#i-up"/></svg></button>
     </div>
-    <small>Giữ nút, WASD hoặc phím mũi tên</small>
+    <small>Giữ mũi tên hoặc dùng WASD</small>
   </section>
   <section id="activities" class="sheet" inert aria-label="Hoạt động">
     <div class="line"><strong>Một ngày bên hồ</strong><button data-close aria-label="Đóng hoạt động"><svg><use href="#i-x"/></svg></button></div>
     <div id="creel">Giỏ cá trống</div>
     <div class="choices">
+      <button id="sail" aria-controls="helm" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14q10 3 20 0l-4 5H6zM5 14l1-5a4 4 0 0 1 8 0l1 6M19 14V6h-3m1 1v3"/></svg><span>Lên thuyền</span></button>
       <button data-job="auto">Tự do</button><button data-job="fish">Câu cá</button>
       <button data-job="cook">Nấu ăn</button><button data-job="sleep">Ngủ dưới cây</button>
       <button data-job="tree">Gõ máy dưới cây</button><button data-job="hall">Gõ máy trong đình</button>
@@ -173,10 +175,10 @@
   <script src="wildlife.js"></script>
   <script src="figure.js"></script>
   <script src="controls.js"></script>
-  <script src="boat.js"></script>
   <script src="music.js"></script>
   <script src="climate.js"></script>
   <script src="office.js"></script>
+  <script src="boat.js"></script>
   <script>
     (() => {
       let gpu;

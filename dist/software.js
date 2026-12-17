@@ -10,43 +10,89 @@
   function layer(id){
     if(layers.has(id))return layers.get(id);
     const [name,season,frame]=id.split('-'),key=name+frame;
-    const image=new Image(),mask=new Image(),water=new Image();
+    const image=new Image(),mask=new Image(),water=new Image(),bank=new Image();
+    bank.src='views/bank-'+season+'.webp';
     water.src='views/water-'+season+'.webp';
     image.src='views/'+id+'.webp';
     mask.src=window.depthImages?.[key]||'depth/'+key+'.png';
-    const promise=Promise.all([image.decode(),mask.decode(),water.decode()]).then(()=>{
+    const promise=Promise.all([image.decode(),mask.decode(),water.decode(),bank.decode()]).then(()=>{
       const c=canvas();c.width=mask.width;c.height=mask.height;
       const g=c.getContext('2d');g.drawImage(mask,0,0);
       const map=g.getImageData(0,0,c.width,c.height);
-      return {id,image,map,water,near:name==='near',frame:+frame};
+      return {id,image,map,water,bank,near:name==='near',frame:+frame};
     }).catch(()=>{layers.delete(id);return null});
     if(layers.size>=10)layers.delete(layers.keys().next().value);
     layers.set(id,promise);return promise
   }
+  const shore=canvas(),shoreCtx=shore.getContext('2d');
+  let bankKey='';
+  function prepareBank(view,w,h){
+    const key=[view.bank.src,w,h].join('/');
+    if(key===bankKey)return;
+    bankKey=key;
+    shore.width=w;shore.height=h;
+    const span=min(h,w*.94);
+    shoreCtx.drawImage(view.bank,0,h-span,w,span);
+    if(span<h){
+      const fade=shoreCtx.createLinearGradient(0,h-span,0,h);
+      fade.addColorStop(0,'transparent');fade.addColorStop(.63,'black');
+      shoreCtx.globalCompositeOperation='destination-in';
+      shoreCtx.fillStyle=fade;shoreCtx.fillRect(0,0,w,h)
+    }
+  }
   let last='',rippleRows=[],camera;
-  function prepare(view,w,h,zoom,tilt,dpr){
-    const key=[view.id,w,h,zoom,tilt,dpr].join('/');
+  function prepare(view,w,h,zoom,tilt,dpr,b){
+    const tracking=!view.near&&b?.camera||0;
+    const key=[view.id,w,h,zoom,tilt,dpr,tracking,tracking&&b.cx,tracking&&b.cz,tracking&&b.wideMix].join('/');
     if(last===key)return camera;
     last=key;
     const {image,map,near,frame}=view;
     const [az,angle,distance,ox,oy,oz]=near?closeups[frame]:[frame*PI/24,.304,39,0,2.12,0];
-    const width=near?max(w,h*1.5):max(w,min(h*1.5,1.166*w))*zoom;
-    const height=width/1.5,centerX=w*.5+(near&&w<h?(frame===2?-.057:frame===0?.041:0)*width:0),centerY=h*.5+(near?0:tilt*h);
+    const normal=near?max(w,h*1.5):min(w*1.13,h*1.107)*zoom;
+    const range=tracking?b.cx*sin(az)+b.cz*cos(az):0;
+    // Offset the panorama, depth map and model projection by the same amount.
+    // Counteract perspective zoom as the boat approaches the camera.
+    const followWidth=tracking?min(w*4.05,h*3.68)*(1-.38*b.wideMix)*(1-range*cos(angle)/distance):normal;
+    const width=normal+(followWidth-normal)*tracking;
+    const height=width/1.5,focal=height/(2*Math.tan(PI*.05));
+    let centerX=w*.5+(near&&w<h?(frame===2?-.057:frame===0?.041:0)*width:0);
+    let centerY=h*.5+(near?0:(tilt-.024)*h*(1-tracking));
+    if(tracking){
+      const y=(w<h?.13:.42)-oy;
+      const px=focal/(distance-range*cos(angle)-y*sin(angle));
+      centerX-=(b.cx*cos(az)-b.cz*sin(az))*px*tracking;
+      centerY+=(y*cos(angle)-range*sin(angle))*px*tracking;
+    }
     const top=centerY-height/2,left=centerX-width/2;
-    const focal=height/(2*Math.tan(PI*.05));
     const size=min(1.75,dpr);
-    surface.width=round(w*size);surface.height=round(h*size);
+    if(surface.width!==round(w*size)||surface.height!==round(h*size)){
+      surface.width=round(w*size);surface.height=round(h*size)
+    }else bg.clearRect(0,0,w,h);
     bg.setTransform(size,0,0,size,0,0);
     bg.imageSmoothingQuality='medium';
     bg.drawImage(image,left,top,width,height);
-    if(top>0||top+height<h){
+    if(top>0||top+height<h||left>0||left+width<w){
       // Feather the lake edge into the season's own portrait water pass.
       const blend=bg.createLinearGradient(0,top,0,top+height);
-      blend.addColorStop(0,'transparent');blend.addColorStop(.092,'black');
-      blend.addColorStop(.849,'black');blend.addColorStop(1,'transparent');
+      blend.addColorStop(0,'transparent');blend.addColorStop(.155,'black');
+      blend.addColorStop(.881,'black');blend.addColorStop(1,'transparent');
       bg.globalCompositeOperation='destination-in';
       bg.fillStyle=blend;bg.fillRect(0,0,w,h);
+      if(left>0||left+width<w){
+        const edge=bg.createLinearGradient(left,0,left+width,0);
+        edge.addColorStop(0,'transparent');edge.addColorStop(.134,'black');
+        edge.addColorStop(.866,'black');edge.addColorStop(1,'transparent');
+        bg.fillStyle=edge;bg.fillRect(0,0,w,h);
+      }
       bg.globalCompositeOperation='destination-over';
+      // Use the original WebGL shore pass for the two out-of-focus tree
+      // canopies. On tall displays preserve the portrait sky above them.
+      if(view.bank&&tracking<1){
+        bg.globalAlpha=1-tracking;
+        prepareBank(view,w,h);
+        bg.drawImage(shore,0,0,w,h);
+        bg.globalAlpha=1;
+      }
       const scale=max(w/view.water.width,h/view.water.height),wb=view.water.width*scale,hb=view.water.height*scale;
       bg.drawImage(view.water,(w-wb)/2,(h-hb)/2,wb,hb);
       bg.globalCompositeOperation='source-over';
@@ -62,7 +108,8 @@
     for(let y=0;y<h;y+=stride){
       let run=-1;
       for(let x=0;x<w+12;x+=12){
-        const lake=x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
+        const corner=!tracking&&y>h-(1-Math.min(1,min(x,w-x)/(w*.37)))*.31*min(h,w*.94);
+        const lake=!corner&&x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
         if(lake&&run<0)run=x;
         if(!lake&&run>=0){
           if(x-run>24)rippleRows.push([run,y,min(x,w)-run,stride]);
@@ -110,30 +157,41 @@
   }
   const target=({paint,s,view,zoom,tilt,dpr})=>{
     const h=innerHeight,w=innerWidth;
-    const cam=prepare(view,w,h,zoom,tilt,dpr);
+    const cam=prepare(view,w,h,zoom,tilt,dpr,s.boat);
     const {c,q,ca,sa,ox,oy,oz,distance,focal,centerX,centerY,map,dx,dy}=cam;
     flow(paint,w,h,cam,s.t);
-    const {vertices:v,colors,parts}=window.LakeModel(s,true);
+    const {vertices:v,colors,parts,lights}=window.LakeModel(s,true);
+    if(lights)window.lakeSky?.glow(lights,([x,y,z])=>{
+      const u=(x-ox)*q+(z-oz)*c,z0=ca*u+sa*(y-oy);
+      if(distance-z0<.35)return;
+      const k=focal/(distance-z0),px=centerX+((x-ox)*c-(z-oz)*q)*k,py=centerY-((y-oy)*ca-u*sa)*k;
+      if(cam.lookup(px,py)>(z0+10)*12)return;
+      return [px,py,.44*k]
+    });
     for(const {tag,start,end} of parts){
       const pool=tag==='pool';
       if(view.near&&((view.frame===0&&tag==='deck')||(view.frame!==0&&tag==='pier')))continue;
+      if(tag==='boat'||tag==='dolphin'||tag==='lantern')raster(tag,start,end,pool,true);
+      raster(tag,start,end,pool,false);
+    }
+    function raster(tag,start,end,pool,mirror){
       let west=w,north=h,east=0,south=0,behind=false;
       for(let i=start;i<end;i+=3){
-        const x=v[i]-ox,y=v[i+1]-oy,z=v[i+2]-oz,u=x*q+z*c,z0=ca*u+sa*y;
+        const x=v[i]-ox,y=(mirror?-v[i+1]:v[i+1])-oy,z=v[i+2]-oz,u=x*q+z*c,z0=ca*u+sa*y;
         if(distance-z0<.35){behind=true;break}
         const k=focal/(distance-z0),px=centerX+(x*c-z*q)*k,py=centerY-(y*ca-u*sa)*k;
         projected[i]=px;projected[i+1]=py;projected[i+2]=!pool&&v[i+1]<0?-500:(z0+10)*12;
-        if(pool){
+        if(pool||mirror){
           projected[i]+=sin(py*.51+s.t*2.6)*.68;
           projected[i+1]+=sin(py*.84+px*.09-s.t*2.28)*.52
         }
         west=min(west,px);north=min(north,py);east=max(east,px);south=max(south,py)
       }
-      if(behind)continue;
+      if(behind)return;
       west=max(0,floor(west)-1);north=max(0,floor(north)-1);
       const bw=min(w,ceil(east)+1)-west,bh=min(h,ceil(south)+1)-north;
-      if(bw<=0||bh<=0)continue;
-      const ss=min(tag==='land'?1:pool?1.4:1.9,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
+      if(bw<=0||bh<=0)return;
+      const ss=min(mirror?.85:tag==='land'?1:pool?1.4:1.9,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
       const W=ceil(bw*ss),H=ceil(bh*ss);
       const {tmp,ctx,imgData,depth,lut}=rasterBuffer(W,H);
       const dest=imgData.data;
@@ -150,29 +208,36 @@
           depth[row+x]=column<0||column>=mw?0:map.data[(off+column)*4]-bias;
         }
       }
-    for(let i=start;i<end;i+=9){
-      const x=(projected[i]-west)*ss,y=(projected[i+1]-north)*ss,z=projected[i+2];
-      const a=(projected[i+3]-projected[i])*ss,b=(projected[i+4]-projected[i+1])*ss,d=(projected[i+6]-projected[i])*ss,e=(projected[i+7]-projected[i+1])*ss;
-      const det=a*e-b*d;
-      if(abs(det)<.03)continue;
-      const u0=max(0,ceil(x+min(0,a,d))),u1=min(W-1,x+max(0,a,d));
-      const v0=max(0,ceil(y+min(0,b,e))),v1=min(H-1,y+max(0,b,e));
-      if(u0>u1||v0>v1)continue;
-      const dzA=projected[i+5]-z,dzB=projected[i+8]-z;
-      const r=colors[i]*255,g=colors[i+1]*255,bl=colors[i+2]*255;
-      for(let yy=v0;yy<=v1;yy++)for(let xx=u0;xx<=u1;xx++){
-        const A=((xx-x)*e-(yy-y)*d)/det,B=((yy-y)*a-(xx-x)*b)/det;
-        if(A<0||B<0||A+B>1)continue;
-        const zz=z+dzA*A+dzB*B,j=yy*pitch+xx;
-        if(zz<depth[j])continue;
-        depth[j]=zz;
-        const p=j*4;
-        dest[p]=r;dest[p+1]=g;dest[p+2]=bl;dest[p+3]=255;
+      for(let i=start;i<end;i+=9){
+        const x=(projected[i]-west)*ss,y=(projected[i+1]-north)*ss,z=projected[i+2];
+        const a=(projected[i+3]-projected[i])*ss,b=(projected[i+4]-projected[i+1])*ss,d=(projected[i+6]-projected[i])*ss,e=(projected[i+7]-projected[i+1])*ss;
+        const det=a*e-b*d;
+        if(abs(det)<.03)continue;
+        const u0=max(0,ceil(x+min(0,a,d))),u1=min(W-1,x+max(0,a,d));
+        const v0=max(0,ceil(y+min(0,b,e))),v1=min(H-1,y+max(0,b,e));
+        if(u0>u1||v0>v1)continue;
+        const dzA=projected[i+5]-z,dzB=projected[i+8]-z;
+        const r=colors[i]*255,g=colors[i+1]*255,bl=colors[i+2]*255;
+        for(let yy=v0;yy<=v1;yy++)for(let xx=u0;xx<=u1;xx++){
+          const A=((xx-x)*e-(yy-y)*d)/det,B=((yy-y)*a-(xx-x)*b)/det;
+          if(A<0||B<0||A+B>1)continue;
+          const zz=z+dzA*A+dzB*B,j=yy*pitch+xx;
+          if(zz<depth[j])continue;
+          depth[j]=zz;
+          const p=j*4;
+          dest[p]=r;dest[p+1]=g;dest[p+2]=bl;dest[p+3]=255;
+        }
       }
-    }
       ctx.putImageData(imgData,0,0,0,0,W,H);
       if(pool)paint.globalAlpha=.566+.103*sin(s.t*1.11+start);
-      paint.drawImage(tmp,0,0,W,H,west,north,W/ss,H/ss);
+      if(mirror){
+        paint.globalAlpha=.31;
+        for(let row=0;row<H;row+=2){
+          const shift=2.3*sin(row*.44+s.t*3.1)+1.8*cos(row*.28+s.t*1.8);
+          const strip=min(2,H-row);
+          paint.drawImage(tmp,0,row,W,strip,west+shift,north+row/ss,W/ss,strip/ss)
+        }
+      }else paint.drawImage(tmp,0,0,W,H,west,north,W/ss,H/ss);
       paint.globalAlpha=1
     }
   };

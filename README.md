@@ -1,6 +1,8 @@
 # Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
-[**Tải bản có thuyền để lái thử**](https://github.com/ducdg88/phu-sinh-nhat-ngung/raw/refs/heads/thu-thuyen/Phu-Sinh-Lai-Thuyen.zip) · Giải nén, mở `index.html` rồi chọn **Thuyền**.
+[**Mở toàn cảnh Thu · Nắng**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu) · [**Lên thuyền từ bến**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1) · [**Bản nhẹ**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&lite=1)
+
+[**Tải bản có thuyền để lái thử**](https://github.com/ducdg88/phu-sinh-nhat-ngung/raw/refs/heads/thu-thuyen/Phu-Sinh-Lai-Thuyen.zip) · Giải nén, mở `index.html` rồi mở giỏ hoạt động ở góc trái dưới và chọn **Lên thuyền**.
 
 ![Bảng lái thuyền](docs/lai-thuyen.png)
 
@@ -40,7 +42,7 @@ Nhấn **1–4** để chuyển mùa, kéo để xoay đảo và cuộn để đ
 
 ## Chạy bản WebGL 2 từ mã nguồn
 
-Mở cửa sổ dòng lệnh tại thư mục gốc của [nhánh main](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/main). Nếu có Python 3, chạy lệnh dưới đây và mở [localhost:8080](http://localhost:8080). Trên Windows có thể thay `python3` bằng `py`.
+Mở cửa sổ dòng lệnh tại thư mục gốc của [nhánh thu-thuyen](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen). Nếu có Python 3, chạy lệnh dưới đây và mở [localhost:8080](http://localhost:8080). Trên Windows có thể thay `python3` bằng `py`.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
@@ -48,7 +50,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Nếu triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc. Trình duyệt hỗ trợ WebGL 2 cho phép xoay tự do. Khi WebGL 2 không khả dụng, bản web dùng 48 góc toàn cảnh mỗi mùa, bản ngoại tuyến gọn hơn dùng 16 góc. Cả hai có ba góc cận cảnh mỗi mùa.
 
-Chọn **Thuyền** để lái bằng WASD, phím mũi tên hoặc giữ các nút cảm ứng. Nhấn **Về bến** để đặt lại vị trí. Nếu máy chạy chậm, thêm `?lite=1` vào cuối địa chỉ trang để dùng chế độ nhẹ.
+Mở giỏ hoạt động → **Lên thuyền**. Đợi nhân vật ngồi xuống rồi giữ WASD, phím mũi tên hoặc các nút cảm ứng để chèo. Camera bám theo thuyền, nút khung ngắm đổi khoảng cách. Chọn **Về bến** để cập bờ. Trong bảng thời tiết, chọn **Hoàng hôn** hoặc **Hoa đăng** để đổi ánh sáng. Nếu máy chạy chậm, thêm `?lite=1` vào cuối địa chỉ trang để dùng chế độ nhẹ.
 
 ## Mã và tài nguyên
 
@@ -56,8 +58,9 @@ Chọn **Thuyền** để lái bằng WASD, phím mũi tên hoặc giữ các n�
 | --- | --- |
 | `dist/garden.js`, `dist/controls.js` | Cảnh 3D, camera, cây, hoa, mặt hồ và thao tác tương tác |
 | `dist/resident.js`, `dist/figure.js`, `dist/webgl-person.js` | Đường đi, chuyển động cơ thể, trang phục, cần câu, giường, chăn và máy tính |
+| `dist/boat.js` | Lên thuyền, chèo, bám camera, cập bến và thời điểm cá heo xuất hiện |
 | `dist/wildlife.js`, `dist/climate.js` | Chim, cá, rùa, nắng, mưa, tuyết và trú thời tiết xấu |
-| `dist/panorama.js`, `dist/software.js`, `dist/views/`, `dist/depth/` | 192 góc toàn cảnh, 12 cận cảnh, 4 nền nước dọc và 51 bản đồ độ sâu để che các vật ở phía sau |
+| `dist/panorama.js`, `dist/software.js`, `dist/views/`, `dist/depth/` | 192 góc toàn cảnh, 12 cận cảnh, 4 nền nước dọc, 4 nền tán cây ven bờ và 51 bản đồ độ sâu để che các vật ở phía sau |
 | `dist/office.js`, `dist/music.js`, `dist/lotus.mp3` | Bảng công việc, trình phát và nhạc nền ngoại tuyến |
 | `render-video.cjs`, `videos/` | Mã dựng và ba đoạn phim minh họa. Trang web tự vẽ hiệu ứng khi chạy, nên có thể tương tác ngay cả khi bỏ qua thư mục video. |
 
@@ -68,6 +71,7 @@ Các bài kiểm tra chạy bằng Node.js. Chúng kiểm tra tài nguyên, đư
 ```sh
 node check.mjs
 node test-motion.mjs
+node test-boat.mjs
 node test-music.mjs
 ```
 
