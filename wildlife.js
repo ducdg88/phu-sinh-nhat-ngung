@@ -75,6 +75,81 @@ window.lakeWildlife=({group,scale,ball,tube,chain,tri,point,mark})=>{
       }
     }
   }
+  // A porpoising pass on the open side of the skiff. Body rings narrow into
+  // the beak and tail stock, with horizontal flukes driven by a vertical beat.
+  function dolphin(b,underwater){
+    const {start,dir}=b.visit;
+    const t=b.clock-start-3,a=atan2(b.cx,b.cz);
+    const along=dir*t*1.87,across=1.93+.12*cos(1.8*t);
+    const x=b.cx+along*cos(a)+across*sin(a),z=b.cz-along*sin(a)+across*cos(a);
+    const arc=Math.exp(-2.7*t*t);
+    const y=-.34+.82*arc+.143*cos(t*3.63)-.28*smooth(Math.abs(t)-2);
+    const slope=-4.428*t*arc-.519*sin(3.63*t);
+    const tail=z=>max(-z,0)**2*(.18*sin(t*8+z*3)-.135*arc);
+    const back=0x4d7389,flank=0x91b3c1,belly=0xe2eee4;
+    group([x,y,z],a+dir*PI/2,-atan2(slope,1.87),.09*sin(t*5),()=>{
+      let prev;
+      for(const [z,w,h,oy] of [[.74,.009,.008,-.043],[.71,.04,.029,-.044],[.577,.058,.043,-.04],
+        [.54,.092,.089,.004],[.467,.124,.119,.017],[.342,.143,.141,.009],[.16,.158,.152,0],
+        [-.043,.152,.146,0],[-.24,.119,.123,0],[-.436,.072,.092,0],[-.627,.033,.049,0],[-.75,.029,.026,0]]){
+        const row=Array.from({length:16},(_,i)=>point(w*cos(i*PI/8),oy+h*sin(i*PI/8)+tail(z),z));
+        if(prev)for(let j=0;j<16;j++){
+          const k=(j+1)%16;
+          const color=j>=9&&j<=14?belly:j===8||j===15||j===0||j===7?flank:back;
+          tri(prev[j],row[j],row[k],color);tri(prev[j],row[k],prev[k],color)
+        }
+        prev=row;
+      }
+      const tip=[0,.333,-.18];
+      fin([0,.128,.08],[0,.21,-.008],tip,back);
+      fin([0,.128,.08],tip,[0,.225,-.12],back);
+      fin([0,.128,.08],[0,.225,-.12],[0,.103,-.23],back);
+      for(const sign of [-1,1]){
+        ball([.13*sign,.015,.435],.014,.015,.018,ink,6,4);
+        const wing=[sign*.334,-.167,.006];
+        fin([sign*.104,-.055,.276],wing,[sign*.204,-.132,.064],back);
+        fin([sign*.104,-.055,.276],[sign*.204,-.132,.064],[sign*.121,-.077,.127],back);
+        const root=[0,tail(-.633),-.633],mid=[sign*.13,tail(-.723),-.748];
+        const fluke=[sign*.272,tail(-.82)+.012,-.837];
+        fin(root,mid,fluke,back);fin(mid,fluke,[sign*.136,tail(-.787),-.796],flank);
+        fin(root,[0,tail(-.79),-.793],mid,back)
+      }
+    });
+    if(!underwater){
+      for(const impact of [-.58,.58]){
+        const age=t-impact;
+        if(age<0||age>1)continue;
+        const cx=x-dir*age*1.87*cos(a),cz=z+dir*age*1.87*sin(a);
+        for(let i=0;i<15;i++){
+          const theta=i*2.4,r=.12+age*(.47+.17*sin(i));
+          const p=[cx+r*sin(theta),.017,cz+r*cos(theta)];
+          tube(p,[p[0]+.09*cos(theta),.017,p[2]-.09*sin(theta)],.013*(1-age),0xd5f7ff,.002,4);
+          const height=age*(1.62+.95*cos(i)-3.85*age);
+          if(height>0)ball([p[0],height,p[2]],.013,.024,.014,0xd7f6fa,4,3)
+        }
+      }
+    }
+    mark(underwater?'pool':'dolphin');
+  }
+  function lanterns(s,lights){
+    for(let i=0;i<38;i++){
+      const angle=i*2.4+.013*s.t,dist=5.5+8*((i*.61)%1);
+      const x=dist*sin(angle),z=dist*cos(angle),b=s.boat;
+      if(b&&hypot(x-b.x,z-b.z)<1.45)continue;
+      group([x,.016+.009*sin(2*s.t+i),z],angle,.025*sin(s.t+i),0,()=>{
+        lights.push(point(0,.137,0));
+        ball([0,0,0],.184,.019,.184,0x673c24,8,3);
+        for(let j=0;j<8;j++){
+          const k=j*PI/4;
+          fin([.152*sin(k),0,.152*cos(k)],[.165*sin(k+.39),.098,.165*cos(k+.39)],
+            [.152*sin(k+.79),0,.152*cos(k+.79)],0xea7246);
+        }
+        tube([0,.01,0],[0,.162,0],.089,0xffbd58,.091,6);
+        ball([0,.161,0],.077,.054+.015*sin(i+s.t*7),.077,0xffed9a,7,4,1.78)
+      });
+      mark('lantern')
+    }
+  }
   const roosts=[[-4.26,3.79,.25],[-3.89,3.84,.159],[3.73,2.071,1.16],[-2.85,4.426,.6]];
   function limbs(){
     // Exposed tips of two boughs reach out from the canopy.
@@ -138,5 +213,5 @@ window.lakeWildlife=({group,scale,ball,tube,chain,tri,point,mark})=>{
     }));
     mark('bird');
   }
-  return {water,land(s){limbs();for(let i=0;i<4;i++)bird(i,s.t,s.shelter)}}
+  return {water,dolphin,lanterns,land(s){limbs();for(let i=0;i<4;i++)bird(i,s.t,s.shelter)}}
 };

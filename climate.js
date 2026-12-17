@@ -2,14 +2,18 @@
   const $=id=>document.getElementById(id),sys=window.gardenControls,life=sys.life;
   const canvas=$('climate'),ctx=canvas.getContext('2d'),sky=$('sky');
   const names=['Xuân','Hạ','Thu','Đông'];
-  let season=0,mode='auto',weather='',progress=0,years=false,clock=0,rain=0,snow=0,ready=false,previous=-.1;
-  const save=()=>{try{localStorage.setItem('island.weather',JSON.stringify({mode,season,years}))}catch{}};
+  let light='day',season=window.location?2:0,mode='auto',weather='',progress=0,years=false,clock=0,rain=0,snow=0,ready=false,previous=-.1;
+  const save=()=>{try{localStorage.setItem('island.weather',JSON.stringify({mode,season,years,light}))}catch{}};
   try{
     const cached=JSON.parse(localStorage.getItem('island.weather'));
     if(cached&&['auto','sun','rain'].includes(cached.mode)&&names[cached.season]){
+      if(['dusk','lantern'].includes(cached.light))light=cached.light;
       mode=cached.mode;season=cached.season;years=!!cached.years
     }
   }catch{}
+  if(window.location&&new URLSearchParams(location.search).get('view')==='thu'){
+    light='day';season=2;mode='sun';years=false;
+  }
   const fit=()=>{
     const r=Math.min(1.5,window.devicePixelRatio||1);
     canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);
@@ -22,17 +26,23 @@
     if(!force&&weather===type)return;
     weather=type;
     const label=type==='rain'?'Mưa':type==='snow'?'Tuyết rơi':season===3?'Nắng tuyết':'Nắng';
-    $('sky-label').textContent=names[season]+' · '+label;
+    life.s.light=light;
+    if(document.body)document.body.dataset.light=light;
+    $('sky-label').textContent=names[season]+' · '+(light==='day'?label:light==='dusk'?'Hoàng hôn':'Hoa đăng');
+    for(const b of sky.querySelectorAll('[data-light]'))b.setAttribute('aria-pressed',String(b.dataset.light===light));
     $('sky-icon').setAttribute('href','#i-'+type);
     $('sky-rotate').checked=years;
     $('precip').textContent=season===3?'Tuyết':'Mưa';
     for(const b of sky.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',''+(+b.dataset.season===season));
     for(const b of sky.querySelectorAll('[data-weather]'))b.setAttribute('aria-pressed',''+(b.dataset.weather===mode));
-    $('weather-tip').textContent=type==='rain'?'Đang mưa. Bếp đã tắt, nhân vật vào đình trú mưa.':type==='snow'?'Tuyết đang rơi. Nhân vật làm việc trong đình.':mode==='auto'?'Trời sẽ đổi từ nắng sang mưa hoặc tuyết theo mùa.':'Trời quang, có thể sinh hoạt ngoài trời.';
+    $('weather-tip').textContent=life.s.mode==='boat'?'Chọn Về bến để lên bờ. Bạn vẫn có thể chèo khi trời mưa hoặc có tuyết.':type==='rain'?'Đang mưa. Bếp đã tắt, nhân vật vào đình trú mưa.':type==='snow'?'Tuyết đang rơi. Nhân vật làm việc trong đình.':mode==='auto'?'Trời sẽ đổi từ nắng sang mưa hoặc tuyết theo mùa.':'Trời quang, có thể sinh hoạt ngoài trời.';
     life.s.season=season;life.s.snowing=type==='snow';
     life.shelter(type!=='sun');sys.paint();
     save()
   }
+  sky.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{
+    light=b.dataset.light;update(true)
+  });
   sky.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
     years=false;season=+b.dataset.season;clock=0;
     sys.setSeason?.(season);update(true)
@@ -43,7 +53,28 @@
   $('sky-rotate').onchange=e=>{years=e.target.checked;clock=0;save()};
   const particles=Array.from({length:855},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
   const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Screen-space bloom follows each flame through the active 3D camera.
+  let fresh=false;
+  function glow(lights,project){
+    if(!fresh||light!=='lantern'||!lights)return;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(const source of lights){
+      const p=project(source);
+      if(!p)continue;
+      const [x,y,r]=p;
+      if(x<0||x>innerWidth||y<0||y>innerHeight)continue;
+      const gradient=ctx.createRadialGradient(x,y,0,x,y,r);
+      gradient.addColorStop(0,'#fff8aaee');
+      gradient.addColorStop(.17,'#ffac4699');
+      gradient.addColorStop(.44,'#ff6a172e');
+      gradient.addColorStop(1,'#ff6a1700');
+      ctx.fillStyle=gradient;ctx.fillRect(x-r,y-r,2*r,2*r)
+    }
+    ctx.restore()
+  }
   function draw(s,actual,dt){
+    fresh=false;
     if(!ready)return;
     clock+=dt;progress=(progress+dt)%216;
     if(years&&clock>=216){clock=0;season=(season+1)%4;sys.setSeason(season);update(true)}
@@ -53,9 +84,30 @@
     rain+=((weather==='rain'?1:0)-rain)*f;
     snow+=((weather==='snow'?1:season===3?.29:0)-snow)*f;
     const t=s.t,w=innerWidth,h=innerHeight;
-    if(t-previous<(lowMotion?.071:.032))return;previous=t;
+    if(t-previous<(lowMotion?.071:.032))return;previous=t;fresh=true;
     ctx.clearRect(0,0,w,h);
     ctx.save();
+    if(light!=='day'){
+      const night=light==='lantern';
+      const grade=ctx.createLinearGradient(0,0,0,h);
+      grade.addColorStop(0,night?'#07163888':'#f5884a66');
+      grade.addColorStop(.57,night?'#15215138':'#c94a311c');
+      grade.addColorStop(1,night?'#06183680':'#4320476b');
+      ctx.fillStyle=grade;ctx.fillRect(0,0,w,h);
+      if(!night){
+        const glow=ctx.createRadialGradient(w*.68,0,0,w*.68,0,h*.74);
+        glow.addColorStop(0,'#ffe0a6b8');glow.addColorStop(1,'#f7833c00');
+        ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
+      }else if(!lowMotion&&rain<.1){
+        ctx.shadowColor='#ffd34e';ctx.shadowBlur=8;ctx.fillStyle='#ffed96';
+        for(let i=0;i<45;i++){
+          const [x,y,f,k]=particles[i];
+          ctx.globalAlpha=(.5+.48*Math.sin(t*(1.2+f)+k*38))**3;
+          ctx.beginPath();ctx.arc(w*x+19*Math.sin(t*.52+i),h*(.22+y*.58)+13*Math.sin(t*.72+i),1.06+f,0,Math.PI*2);ctx.fill()
+        }
+        ctx.globalAlpha=1;ctx.shadowBlur=0
+      }
+    }
     const indoors=s.follow&&s.pose==='hall';
     const underRoof=(x,y)=>indoors&&Math.abs(x-w*.5)<Math.min(w*.36,h*.223)&&y>h*.184&&y<h*.73;
     if(rain>.002){
@@ -80,7 +132,7 @@
         ctx.strokeStyle='rgba(182,214,239,'+(.42*rain*(1-v))+')';ctx.lineWidth=.9;
         ctx.beginPath();ctx.ellipse(x,y,r,.261*r,0,0,Math.PI*2);ctx.stroke()
       }
-    }else if(!lowMotion){
+    }else if(!lowMotion&&light!=='lantern'){
       const ray=ctx.createRadialGradient(.671*w,0,0,.671*w,0,.63*h);
       ray.addColorStop(0,'rgba(255,237,189,'+(.082+.029*Math.sin(t*.24))+')');ray.addColorStop(1,'rgba(255,232,177,0)');
       ctx.fillStyle=ray;ctx.fillRect(0,0,w,h)
@@ -107,5 +159,5 @@
     }
     ctx.restore()
   }
-  window.lakeSky={draw,ready(){ready=true;sys.setSeason(season);update(true)}}
+  window.lakeSky={draw,glow,refresh:()=>update(true),ready(){ready=true;sys.setSeason(season);update(true)}}
 })();

@@ -6,6 +6,25 @@ Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
 WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
 bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
 
+Lái thuyền
+
+• Mở Dao-mot-vong.html để lên thuyền và dạo quanh đảo mùa thu.
+  Thuyền tự về bến sau một vòng. Số phần trăm cho biết bạn đã đi được
+  bao nhiêu phần của vòng đảo. Khi cá heo bơi qua, camera sẽ dần lùi xa.
+• Để tự điều khiển, nhấn Cầm lái hoặc giữ một phím hướng. Bấm Dạo một vòng
+  để bắt đầu vòng mới từ vị trí hiện tại. Bạn có thể chọn ngay khi ra bến.
+• Nhấn khung ngắm để chọn góc nhìn. Camera giữ lựa chọn này đến hết vòng.
+  Khi thu gọn, bấm Bảng lái để mở lại. Bảng thời tiết và nhạc vẫn dùng được.
+
+Mở giỏ hoạt động ở góc trái dưới, chọn Lên thuyền. Nhân vật sẽ đi
+xuống bến và ngồi vào khoang trước khi thuyền rời bờ.
+Giữ W/S hoặc ↑/↓ để tiến và lùi. Giữ A/D hoặc ←/→ để rẽ.
+Trên điện thoại có thể giữ đồng thời hai nút để vừa chèo vừa rẽ.
+Camera bám theo thuyền. Bấm khung ngắm cạnh giỏ để đổi gần hoặc xa.
+Bạn cũng có thể mở giỏ rồi chọn Tiếp tục chèo.
+Chọn Về bến hoặc đổi hoạt động để thuyền đưa nhân vật về bờ.
+Thỉnh thoảng có cá heo bơi qua và nhảy khỏi mặt nước.
+
 Một ngày bên hồ
 
 • Lúc mở trang, nhạc và tiếng vườn đều tắt. Bấm Phát nhạc hoặc phím P
@@ -39,12 +58,14 @@ Công việc và nhạc nền
 
 Thời tiết
 
+• Chọn Ban ngày, Hoàng hôn hoặc Hoa đăng trong bảng góc trái trên.
 • Chạm biểu tượng góc trái trên để đổi mùa và chọn thời tiết. Ở chế độ
   Tự nhiên, nắng chuyển sang mưa hoặc tuyết rồi trời quang trở lại.
 • Chọn Đông và Nắng, mở giỏ rồi chọn Ngủ dưới cây để xem chăn mùa đông.
   Chăn được gấp lại trước khi nhân vật ngồi dậy. Lối đi trên hiên nối
   giường với cửa trước của đình và đầu cầu thang đá.
-• Khi mưa hoặc tuyết dày, nhân vật vào đình, bếp tắt và phản được phủ bạt.
+• Khi đang chèo, bạn có thể ngắm mưa hoặc tuyết đến lúc cập bến.
+• Trên đảo, khi mưa hoặc tuyết dày, nhân vật vào đình, bếp tắt và phản được phủ bạt.
   Khi tạnh, nhân vật trở về hoạt động đã chọn. Bạn có thể bật tự chuyển mùa.
 
 Khám phá khu vườn 3D

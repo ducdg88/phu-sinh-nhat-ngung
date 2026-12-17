@@ -99,16 +99,26 @@
   const angles=48, mod=n=>(n%angles+angles)%angles;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const touch=new Map(),rings=[];
-  let view=null,asked='',zoom=1,tilt=0,heading=0,season=0,dpr=1,tickTime=0,turn=false,mute=true,previous=0,pinch=0,initial=1,tap=null;
+  let view=null,asked='',zoom=1,tilt=0,heading=-1,season=2,dpr=1,tickTime=0,turn=false,mute=true,previous=0,pinch=0,initial=1,tap=null;
   const fit=()=>{
     dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(32e5/(innerWidth*innerHeight)));
     garden.width=Math.round(innerWidth*dpr);garden.height=Math.round(innerHeight*dpr);
     paint.setTransform(dpr,0,0,dpr,0,0)
   };
+  let boatFrame=0;
+  const frameStep=window.depthImages?3:1;
   function request(){
     const s=life.s;
-    const close=s.follow&&!!s.pose;
-    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):mod(Math.round(heading/3)*3);
+    const b=s.boat;
+    const follow=b?.camera>0;
+    const close=!follow&&s.follow&&!!s.pose;
+    if(follow){
+      turn=false;
+      const desired=Math.atan2(b.cx,b.cz)*24/Math.PI;
+      const delta=mod(desired-boatFrame+24)-24;
+      if(Math.abs(delta)>.62*frameStep)boatFrame=mod(Math.round(desired/frameStep)*frameStep)
+    }
+    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(heading/frameStep)*frameStep);
     const key=(close?'near':'lake')+'-'+season+'-'+i;
     if(asked===key)return;
     asked=key;
@@ -117,7 +127,7 @@
       if(key!==asked)return;
       view=result;
       if(!navigator.connection?.saveData&&!close){
-        for(const j of [-3,3])layer('lake-'+season+'-'+mod(i+j))
+        for(const j of [-frameStep,frameStep])layer('lake-'+season+'-'+mod(i+j))
       }
     })
   }
@@ -125,7 +135,7 @@
     season=(i+4)%4;player.season=season;player.pluck(season+1,.052);request()
   }
   function reset(){
-    turn=false;heading=0;zoom=1;tilt=0;request()
+    turn=false;heading=-1;zoom=1;tilt=0;request()
   }
   function resize(){
     zoom=Math.max(1,Math.min(2.15,zoom));
@@ -144,10 +154,11 @@
   });
   function tapAt(x,y){
     activate();
+    if(life.s.boat?.camera){ripple(x,y);return}
     if(life.s.follow){system.focus(false);return}
     if(turn){reset();return}
-    const w=Math.max(innerWidth,Math.min(1.5*innerHeight,1.166*innerWidth))*zoom;
-    const u=(x-innerWidth/2)/w,v=(y-innerHeight*(.5+tilt))/(w/1.5);
+    const w=Math.min(innerWidth*1.13,innerHeight*1.107)*zoom;
+    const u=(x-innerWidth/2)/w,v=(y-innerHeight*(.476+tilt))/(w/1.5);
     if(u>-.048&&u<.115&&v<-.02&&v>-.31){
       turn=true;zoom=1.21;tilt=.067;previous=performance.now();return
     }
@@ -188,7 +199,7 @@
     const key=e.key.toLowerCase();
     if(/^[1-4]$/.test(key))change(+key-1);
     else if(key==='arrowleft'||key==='arrowright'){
-      turn=false;system.focus(false);heading+=key==='arrowleft'?3:-3;request()
+      turn=false;system.focus(false);heading+=key==='arrowleft'?frameStep:-frameStep;request()
     }else if(['+','=','-','arrowup','arrowdown'].includes(key)){
       zoom*=key==='-'||key==='arrowdown'?.86:1.16;resize()
     }else if(key==='r')reset();
@@ -208,7 +219,7 @@
     const dt=tickTime?Math.min(.21,(now-tickTime)*.001):.02;tickTime=now;
     const s=life.tick(dt);system.paint();
     window.lakeSky?.draw(s,season,dt);
-    if(turn&&!reduce&&now-previous>550){heading+=3;previous=now}
+    if(turn&&!reduce&&now-previous>550){heading+=frameStep;previous=now}
     request();
     if(!view)return;
     target({paint,s,view,zoom,tilt,dpr});
@@ -228,8 +239,8 @@
     if(view&&(view.near&&view.frame===0||!view.near&&view.frame===0)){
       const release=name==='splash';
       const y=view.near?.733:.824;
-      const H=view.near?Math.max(innerWidth,Math.min(innerWidth*2.45,innerHeight*1.5))/1.5:Math.max(innerWidth,Math.min(innerWidth*1.166,innerHeight*1.5))*zoom/1.5;
-      ripple(innerWidth/2+(view.near?(release?.041:.245):release?-.057:.015)*H,innerHeight*(.5+tilt)+(y-.5)*H)
+      const H=view.near?Math.max(innerWidth,Math.min(innerWidth*2.45,innerHeight*1.5))/1.5:Math.min(innerWidth*1.13,innerHeight*1.107)*zoom/1.5;
+      ripple(innerWidth/2+(view.near?(release?.041:.245):release?-.057:.015)*H,innerHeight*(.476+tilt)+(y-.5)*H)
     }
   });
   system.setSeason=change;system.currentSeason=()=>season;

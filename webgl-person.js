@@ -51,6 +51,8 @@
     fp(name==='splash'?-.6:.16,name==='splash'?4.25:4.85,.64);
     cn.pluck(name==='strike'?8:6,.034)
   });
+  let lights=null;
+  const lamp=N();
   let before=-1,blend=0,aim=N(),previous=-1,da=0,azimuth=0,tilt=0;
   // The full-screen post-processing quad must stay visible when the follow
   // camera points away from the world origin. Its vertex shader uses clip space.
@@ -79,13 +81,18 @@
   };
   window.gardenControls.onFocus=focusChange;
   window.lakeSky?.ready();
+  // Resolve the saved season before the first frame instead of fading in from spring.
+  Vs.copy(Ao);mn.season.value.copy(Ao);bo=-10;
+  // Frame the whole island and leave room for the reflection and near branches.
+  const vista={yaw:-.116,tilt:.239,zoom:1.397};
+  Object.assign(ks,vista);Object.assign($t,vista);Object.assign(_t,vista);
   if(life.s.follow)focusChange(true);
   qi.draw=(target,changed)=>{
     const dt=before<0?.016:Math.min(.11,Ot-before);before=Ot;
     const s=life.tick(dt);
     window.lakeSky?.draw(s,Ir,dt);
-    if(Ot-previous>.030||s.walk){
-      const r=window.LakeModel(s);geo.setDrawRange(r.pool,r.count-r.pool);pool.setDrawRange(0,r.pool);
+    if(Ot-previous>.030||s.walk||s.boat?.afloat){
+      const r=window.LakeModel(s);lights=r.lights;geo.setDrawRange(r.pool,r.count-r.pool);pool.setDrawRange(0,r.pool);
       for(const attr of [xyz,rgb]){attr.clearUpdateRanges();attr.addUpdateRange(0,r.count*3);attr.needsUpdate=true}
       previous=Ot;sync();
     }
@@ -112,6 +119,27 @@
       eye.set(da*Math.sin(yaw)*Math.cos(angle),da*Math.sin(angle),da*Math.cos(yaw)*Math.cos(angle)).add(aim);
       target.lerp(aim,blend);Mr.position.lerp(eye,blend);Mr.lookAt(target);mn.bank.value*=1-blend;
     }
-    drawGarden(target,changed||blend>.001&&blend<.997)
+    // Always view the skiff from open water. Following the radial bearing keeps
+    // the island behind it, even when backing up or rounding the far shore.
+    const b=s.boat;
+    if(b?.camera){
+      const az=Math.atan2(b.cx,b.cz),pitch=.34+.09*b.wideMix;
+      const distance=(12.6+21*b.wideMix)*Math.max(1,1.04/Mr.aspect);
+      const arm=distance*Math.cos(pitch);
+      look.set(b.cx,Mr.aspect<1?.16+1.5*b.wideMix:.47+2.3*b.wideMix,b.cz);
+      eye.set(arm*Math.sin(az),distance*Math.sin(pitch),arm*Math.cos(az)).add(look);
+      target.lerp(look,b.camera);
+      Mr.position.lerp(eye,b.camera);
+      Mr.lookAt(target);
+      mn.bank.value*=1-b.camera;
+    }
+    drawGarden(target,changed||blend>.001&&blend<.997||!!b?.camera);
+    if(lights)window.lakeSky?.glow(lights,p=>{
+      lamp.set(...p);
+      const depth=-lamp.applyMatrix4(Mr.matrixWorldInverse).z;
+      if(depth<.35||depth>Mr.position.distanceTo(target)+1.2)return;
+      lamp.applyMatrix4(Mr.projectionMatrix);
+      return [(1+lamp.x)*innerWidth/2,(1-lamp.y)*innerHeight/2,.22*innerHeight*Mr.projectionMatrix.elements[5]/depth]
+    })
   };
 })();
