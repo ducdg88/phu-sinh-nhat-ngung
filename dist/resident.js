@@ -93,6 +93,7 @@
         invitation='Cần một con cá để nấu. Hãy câu cá trước.';
         return false;
       }
+      if(mode!=='boat')s.boat?.setTour(false);
       s.mode=mode;phase=0;
       if(mode==='work')go('tree');
       else if(mode==='auto')go('fish');
@@ -189,6 +190,7 @@
       s.t+=dt;
       const docked=s.boat?.step(dt,s);
       if(docked)go(docked);
+      if(s.boat?.tour?.swept>=2*Math.PI)choose('auto');
       if(s.boat?.afloat){
         s.age+=dt;
         s.pos=[s.boat.x,seats.boat[1],s.boat.z];
@@ -220,7 +222,11 @@
     function info(){
       const count=names.map((n,i)=>[n,s.bag.filter(k=>k===i).length]).filter(pair=>pair[1]).map(([name,n])=>name+' × '+n).join(' · ');
       let message=s.shelter?(s.walk?'Đi vào đình':s.snowing?'Trú tuyết trong đình':'Trú mưa trong đình'):s.walk?walking[s.job]:labels[s.job]||stages[s.stage];
-      if(s.job==='boat')message=s.boat?.destination?'Về bến':s.walk?'Ra thuyền':labels.boat;
+      if(s.job==='boat'){
+        const b=s.boat;
+        message=b?.destination?'Về bến':s.walk?'Ra thuyền':b?.phase==='launch'?'Rời bến':
+          b?.phase==='pier'?'Lên thuyền':b?.tour?'Dạo quanh đảo':labels.boat;
+      }
       if(s.blocked)message='Đang dừng ở lối đi';
       else if(s.leaving)message=s.pose==='sleep'&&s.quilt>.1?'Gấp chăn':'Đứng dậy';
       else if(s.pose&&s.rest<.86)message='Ngồi xuống';

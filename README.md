@@ -1,27 +1,34 @@
 # Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
-[**Mở toàn cảnh Thu · Nắng**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu) · [**Lên thuyền từ bến**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1) · [**Bản nhẹ**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&lite=1)
+[**Dạo một vòng quanh đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1) · [**Tự chèo từ bến**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1) · [**Dạo bằng bản nhẹ**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1&lite=1) · [Toàn cảnh Thu · Nắng](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu)
 
-[**Tải bản có thuyền để lái thử**](https://github.com/ducdg88/phu-sinh-nhat-ngung/raw/refs/heads/thu-thuyen/Phu-Sinh-Lai-Thuyen.zip) · Giải nén, mở `index.html` rồi mở giỏ hoạt động ở góc trái dưới và chọn **Lên thuyền**.
+[**Tải bản thử có thuyền**](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip) · Giải nén toàn bộ thư mục rồi mở `Dao-mot-vong.html` để đi một vòng hoặc `index.html` để tự chọn hoạt động.
+
+## Chèo thuyền
+
+- **Dạo một vòng** đưa bạn qua bốn phía của đảo rồi trở về bến. Bảng lái hiển thị phần trăm quãng đường đã đi. Thuyền tự rời bến sau khi nhân vật ngồi xuống.
+- **Cầm lái** bất cứ lúc nào bằng cách nhấn phím mũi tên, WASD hoặc chạm nút hướng. Giữ đồng thời nút tiến và nút rẽ để chèo theo đường cong. Chọn **Dạo một vòng** để bắt đầu vòng mới từ vị trí hiện tại.
+- **Khung ngắm** chuyển giữa cận cảnh và toàn đảo. Khi dạo, camera tự mở rộng sau lúc cá heo bơi qua. Nếu bạn tự đổi góc nhìn, camera sẽ giữ lựa chọn đó trong phần còn lại của vòng.
+- **Bảng lái** mở lại các nút sau khi thu gọn. Chọn **Về bến** hoặc một hoạt động khác để kết thúc chuyến đi sớm.
 
 ![Bảng lái thuyền](docs/lai-thuyen.png)
 
 
-**Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Video và mốc thời gian](videos/README.md)
+**Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip) · [Video và mốc thời gian](videos/README.md)
 
 **Phù Sinh Nhất Ngung** (浮生一隅) là góc làm việc trên trình duyệt với đồng hồ tính giờ, danh sách việc cần làm và nhạc nền. Mở dự án ở tab mới, giữ khu vườn bên hồ ở tab cũ và trở về khi muốn nghỉ tay.
 
 *Phu Sinh Nhat Ngung is a browser-based 3D virtual workspace with a focus timer, project links, task lists and ambient music in a four-season WebGL garden.*
 
-[![Đảo nhỏ mùa hạ với đình gỗ, bến câu và hoa sen trong Phù Sinh Nhất Ngung](docs/phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip)
+[![Đảo nhỏ mùa hạ với đình gỗ, bến câu và hoa sen trong Phù Sinh Nhất Ngung](docs/phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip)
 
 ## Mở văn phòng trong ba bước
 
-1. [Tải bản dùng ngay cho máy tính](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip), giải nén toàn bộ thư mục, rồi mở **`index.html`** bằng trình duyệt.
+1. [Tải bản dùng ngay cho máy tính](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip), giải nén toàn bộ thư mục, rồi mở **`index.html`** bằng trình duyệt.
 2. Chọn **Làm việc → Thêm dự án**. Nhập tên, thêm liên kết nếu có, rồi chọn **Lưu dự án**. Bạn có thể gom YouTube Studio và các công cụ khác vào cùng một dự án.
 3. Thêm việc đầu tiên và bấm **Bắt đầu** để tính giờ. Muốn nghe nhạc, nhấn **P**. Nhạc mặc định tắt và âm lượng lần đầu là 15%.
 
-[Hướng dẫn điều khiển](Huong-dan.txt) · [Bản mã nguồn đầy đủ](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/main.zip) · [Ghi chú kỹ thuật](docs/technical-notes.md)
+[Hướng dẫn điều khiển](Huong-dan.txt) · [Bản mã nguồn đầy đủ](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen.zip) · [Ghi chú kỹ thuật](docs/technical-notes.md)
 
 ## Một ngày bên hồ
 
@@ -72,6 +79,7 @@ Các bài kiểm tra chạy bằng Node.js. Chúng kiểm tra tài nguyên, đư
 node check.mjs
 node test-motion.mjs
 node test-boat.mjs
+node test-helm.mjs
 node test-music.mjs
 ```
 
@@ -83,6 +91,8 @@ node --expose-gc render-video.cjs 1
 node --expose-gc render-video.cjs 2
 node --expose-gc render-video.cjs 3
 ```
+
+[Bản thử ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen-offline) có 102 tệp. Tệp `Phu-Sinh-Lai-Thuyen.zip` ở thư mục gốc lưu bản chèo tay trước khi có chế độ dạo tự động.
 
 Nhánh [offline](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/offline) chứa đủ 95 tệp của bản dùng ngay. Để khôi phục chính xác tệp ZIP gốc từ hai phần trong `dist/`, chạy `node restore-offline.mjs` ở nhánh `main`. Lệnh này kiểm tra SHA-256 trước khi ghi và giữ nguyên tệp đã có.
 

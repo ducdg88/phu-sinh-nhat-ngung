@@ -118,7 +118,7 @@
       const delta=mod(desired-boatFrame+24)-24;
       if(Math.abs(delta)>.62*frameStep)boatFrame=mod(Math.round(desired/frameStep)*frameStep)
     }
-    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(heading));
+    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(heading/frameStep)*frameStep);
     const key=(close?'near':'lake')+'-'+season+'-'+i;
     if(asked===key)return;
     asked=key;
@@ -127,7 +127,7 @@
       if(key!==asked)return;
       view=result;
       if(!navigator.connection?.saveData&&!close){
-        for(const j of [-1,1])layer('lake-'+season+'-'+mod(i+j))
+        for(const j of [-frameStep,frameStep])layer('lake-'+season+'-'+mod(i+j))
       }
     })
   }
@@ -199,7 +199,7 @@
     const key=e.key.toLowerCase();
     if(/^[1-4]$/.test(key))change(+key-1);
     else if(key==='arrowleft'||key==='arrowright'){
-      turn=false;system.focus(false);heading+=key==='arrowleft'?1:-1;request()
+      turn=false;system.focus(false);heading+=key==='arrowleft'?frameStep:-frameStep;request()
     }else if(['+','=','-','arrowup','arrowdown'].includes(key)){
       zoom*=key==='-'||key==='arrowdown'?.86:1.16;resize()
     }else if(key==='r')reset();
@@ -219,7 +219,7 @@
     const dt=tickTime?Math.min(.21,(now-tickTime)*.001):.02;tickTime=now;
     const s=life.tick(dt);system.paint();
     window.lakeSky?.draw(s,season,dt);
-    if(turn&&!reduce&&now-previous>550){heading++;previous=now}
+    if(turn&&!reduce&&now-previous>550){heading+=frameStep;previous=now}
     request();
     if(!view)return;
     target({paint,s,view,zoom,tilt,dpr});

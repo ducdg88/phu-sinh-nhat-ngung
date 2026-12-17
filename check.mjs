@@ -26,6 +26,9 @@ for(const aspect of ['lake','near']){
 }
 assert((existsSync(dir+'Guizang-Isle.zip') ? read(dir+'Guizang-Isle.zip') : originalArchive()).length>100000)
 console.log('Verified garden.js SHA-256, markup, JS, and all 204 WebP views')
-for(let i=0;i<4;i++)assert.equal(read(dir+'views/water-'+i+'.webp').toString('ascii',8,12),'WEBP')
+for(const layer of ['water','bank'])for(let i=0;i<4;i++){
+  assert.equal(read(dir+'views/'+layer+'-'+i+'.webp').toString('ascii',8,12),'WEBP')
+}
+assert(read(dir+'Dao-mot-vong.html','utf8').includes('index.html?view=thu&amp;tour=1'))
 for(const [,name] of html.matchAll(/<script src="([^"]+)"/g))new Script(read(dir+name,'utf8'))
-console.log('Portrait water backgrounds and all script entry points verified')
+console.log('Water and bank backgrounds, tour link and script entry points verified')

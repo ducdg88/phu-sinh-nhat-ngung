@@ -124,9 +124,9 @@
     const b=s.boat;
     if(b?.camera){
       const az=Math.atan2(b.cx,b.cz),pitch=.34+.09*b.wideMix;
-      const distance=(12.6+9*b.wideMix)*Math.max(1,1.04/Mr.aspect);
+      const distance=(12.6+21*b.wideMix)*Math.max(1,1.04/Mr.aspect);
       const arm=distance*Math.cos(pitch);
-      look.set(b.cx,Mr.aspect<.85?.16:.47,b.cz);
+      look.set(b.cx,Mr.aspect<1?.16+1.5*b.wideMix:.47+2.3*b.wideMix,b.cz);
       eye.set(arm*Math.sin(az),distance*Math.sin(pitch),arm*Math.cos(az)).add(look);
       target.lerp(look,b.camera);
       Mr.position.lerp(eye,b.camera);

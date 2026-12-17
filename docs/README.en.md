@@ -1,16 +1,20 @@
 # Phu Sinh Nhat Ngung · A lakeside 3D workspace
 
-[Tiếng Việt](../README.md) · **English** · [Download for offline use](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Watch the demos](../videos/README.md)
+[Tiếng Việt](../README.md) · **English** · [Download for offline use](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip) · [Watch the demos](../videos/README.md)
 
 **Phù Sinh Nhất Ngung** (浮生一隅) pairs a focus timer, a project launcher and a to-do list with a small interactive garden. Keep the garden open in one tab and work in another. On a break, follow the fisherman down to the dock or watch the first snow settle on the island.
 
-[![A summer garden with a fishing dock and a wooden pavilion on a small island](phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip)
+[![A summer garden with a fishing dock and a wooden pavilion on a small island](phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip)
+
+## Try the boat
+
+[Take one lap around the island](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1) or [steer from the pier](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1). Open `Dao-mot-vong.html` in the extracted offline folder for the same tour. The skiff returns after one lap. Press an arrow key, WASD or a touch control to steer yourself. **Dạo một vòng** starts a new lap and **Về bến** returns to shore. Use the viewfinder to keep the camera near the boat or see the whole island.
 
 ## Start a work session
 
 The app interface is in Vietnamese. These are the labels you will see.
 
-1. [Download the offline ZIP](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip), extract the entire folder and open **`index.html`**.
+1. [Download the offline ZIP](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip), extract the entire folder and open **`index.html`**.
 2. Choose **Làm việc** (Work), then **Thêm dự án** (Add project). Give it a name, add an optional link and select **Lưu dự án** (Save project).
 3. Add a task under **Việc cần làm**. Click **Bắt đầu** (Start) to track elapsed time and **Tạm dừng** (Pause) to stop. Switching tabs keeps the timer running. Starting another project pauses the first.
 4. Press **P** for music or **M** for nature sounds. Both are off at first. The initial music volume is 15%. The local instrumental loops offline. SoundCloud streaming requires an internet connection. Background playback depends on your browser and power settings.
@@ -35,7 +39,7 @@ Links, tasks and timer records stay in your browser profile. A copy opened at a 
 
 ## Run the web edition
 
-[Download the main branch](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/main.zip) or clone it with Git. Run the following from the root of your local copy, then open [localhost:8080](http://localhost:8080).
+[Download the thu-thuyen branch](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen.zip) or clone it with Git. Run the following from the root of your local copy, then open [localhost:8080](http://localhost:8080).
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist

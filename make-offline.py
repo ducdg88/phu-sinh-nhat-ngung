@@ -13,6 +13,7 @@ with ZipFile(d/'Guizang-Isle.zip','w') as out:
     add('Huong-dan.txt',Path('Huong-dan.txt').read_bytes())
     for name in ('index.html','ui.css','resident.js','controls.js','boat.js','wildlife.js','climate.js','office.js','figure.js','webgl-person.js','music.js','lotus.mp3','garden.js'):
         add(name)
+    add('Dao-mot-vong.html')
     add('views/thu.jpg')
     for i in range(4):
         for layer in ('water','bank'):add(f'views/{layer}-{i}.webp')
@@ -30,5 +31,4 @@ with ZipFile(d/'Guizang-Isle.zip','w') as out:
                         img.resize((1386,924),Image.Resampling.LANCZOS).save(b,format='WEBP',quality=84)
                     add(name,b.getvalue())
     add('software.js','window.depthImages='+json.dumps(maps)+';\n'+(d/'software.js').read_text())
-    pano=(d/'panorama.js').read_text().replace('mod(Math.round(heading))','mod(Math.round(heading/3)*3)').replace('for(const j of [-1,1])','for(const j of [-3,3])').replace('heading++;','heading+=3;').replace("key==='arrowleft'?1:-1","key==='arrowleft'?3:-3")
-    add('panorama.js',pano)
+    add('panorama.js')

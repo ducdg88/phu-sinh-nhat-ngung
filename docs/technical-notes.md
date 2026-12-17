@@ -10,6 +10,8 @@ music.js uses the official SoundCloud widget for the public ducwebpz profile. Th
 
 Run python3 make-offline.py to rebuild Guizang-Isle.zip after editing the contents of dist/. The standalone archive includes the WebGL 2 scene, local soundtrack and a compact copy of the turntable with 16 panoramic views and 3 closeups per season. Extract it and open index.html.
 
-Run node check.mjs, node test-music.mjs and node test-motion.mjs to verify the original scene, panorama assets, depth maps, resident behavior, triangle buffers and player logic. The music tests simulate SoundCloud widget callbacks. Check live playback, transitions and the controls in a browser when changing widget integration.
+The `?tour=1` link starts the resident at the fishing pier and queues one lap, while `?boat=1` leaves steering to the user after launch. Both use the same motion integrator. A tour measures signed changes in bearing about the island. Manual steering or selecting a different job cancels it. The portable entry point `Dao-mot-vong.html` opens the tour locally. The panorama code selects every third angle when depth masks are embedded.
+
+Run node check.mjs, node test-music.mjs, node test-boat.mjs, node test-helm.mjs and node test-motion.mjs to verify the original scene, panorama assets, depth maps, resident behavior, triangle buffers and player logic. The music tests simulate SoundCloud widget callbacks. Check live playback, transitions and the controls in a browser when changing widget integration.
 
 Navigation follows the thirteen measured treads and two paths from the porch. The daybed and pavilion are separate branches. The resident can reverse only on a connected edge and tests cover interruptions and door, desk, rail and daybed clearances. SoundCloud loads only after a playback request. The music control defaults to 15 percent for new listeners and both audio sources are off at startup.

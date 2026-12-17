@@ -8,12 +8,20 @@ bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chu
 
 Lái thuyền
 
+• Mở Dao-mot-vong.html để lên thuyền và dạo quanh đảo mùa thu.
+  Thuyền tự về bến sau một vòng. Số phần trăm cho biết bạn đã đi được
+  bao nhiêu phần của vòng đảo. Khi cá heo bơi qua, camera sẽ dần lùi xa.
+• Để tự điều khiển, nhấn Cầm lái hoặc giữ một phím hướng. Bấm Dạo một vòng
+  để bắt đầu vòng mới từ vị trí hiện tại. Bạn có thể chọn ngay khi ra bến.
+• Nhấn khung ngắm để chọn góc nhìn. Camera giữ lựa chọn này đến hết vòng.
+  Khi thu gọn, bấm Bảng lái để mở lại. Bảng thời tiết và nhạc vẫn dùng được.
+
 Mở giỏ hoạt động ở góc trái dưới, chọn Lên thuyền. Nhân vật sẽ đi
 xuống bến và ngồi vào khoang trước khi thuyền rời bờ.
 Giữ W/S hoặc ↑/↓ để tiến và lùi. Giữ A/D hoặc ←/→ để rẽ.
 Trên điện thoại có thể giữ đồng thời hai nút để vừa chèo vừa rẽ.
 Camera bám theo thuyền. Bấm khung ngắm cạnh giỏ để đổi gần hoặc xa.
-Nếu đã đóng bảng lái, mở giỏ rồi chọn Tiếp tục chèo.
+Bạn cũng có thể mở giỏ rồi chọn Tiếp tục chèo.
 Chọn Về bến hoặc đổi hoạt động để thuyền đưa nhân vật về bờ.
 Thỉnh thoảng có cá heo bơi qua và nhảy khỏi mặt nước.
 
