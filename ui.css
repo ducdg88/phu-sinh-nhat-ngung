@@ -100,10 +100,22 @@
 #helm [data-dir=left] svg{transform:rotate(-90deg)}
 #helm [data-dir=right] svg{transform:rotate(90deg)}
 #helm [data-dir=down] svg{transform:rotate(180deg)}
+#lake-ui #resume-helm{position:fixed;right:var(--x);bottom:var(--bottom);color:#ffe7b7}
+#lake-ui #tour{background:#ffe7b7;color:#14383b;font-size:.92rem;min-height:38px;margin-top:5px}
+#lake-ui #tour[aria-pressed=true]{background:#275953;color:#fff5d7;box-shadow:inset 0 0 0 1px #f4d98a88}
+#lake-ui #tour:hover{filter:brightness(1.09)}
+#tour-progress{font-variant-numeric:tabular-nums;color:#ffe5a1}
+#tour-progress:empty{display:none}
 #lake-ui #helm .held{background:#ffe6af;color:#102e35}
 #helm small{text-align:center;color:#dae6df;margin-top:5px}
+@media(max-width:445px){#lake-ui #resume-helm{bottom:calc(var(--bottom) + 54px)}}
 @media(max-width:590px){#lake-ui #helm{bottom:calc(var(--bottom) + 55px);right:50%;translate:50% 0}}
-@media(max-height:440px){#lake-ui #helm small{display:none}#lake-ui #helm{bottom:var(--bottom);right:var(--x);translate:none}}
+@media(max-height:440px) and (min-width:545px){#lake-ui #helm small{display:none}#lake-ui #helm{bottom:var(--bottom);right:var(--x);translate:none}}
+@media(max-height:710px) and (max-width:590px){#lake-ui #helm small{display:none}}
+@media(max-height:620px) and (max-width:544px){
+  #lake-ui #helm{padding:4px 10px 7px;gap:2px}
+  #lake-ui #tour{min-height:33px;margin-top:1px}
+}
 #garden{transition:filter .8s ease}
 body[data-light=dusk] #garden{filter:sepia(.34) saturate(1.28) brightness(.95)}
 body[data-light=lantern] #garden{filter:saturate(.91) brightness(.74) contrast(1.14)}

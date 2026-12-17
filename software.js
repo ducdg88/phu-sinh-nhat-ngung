@@ -52,13 +52,16 @@
     const range=tracking?b.cx*sin(az)+b.cz*cos(az):0;
     // Offset the panorama, depth map and model projection by the same amount.
     // Counteract perspective zoom as the boat approaches the camera.
-    const followWidth=tracking?min(w*4.05,h*3.68)*(1-.38*b.wideMix)*(1-range*cos(angle)/distance):normal;
+    // In the wide view, include the pavilion and leave room above the
+    // touch controls on portrait screens.
+    const closeWidth=min(w*4.05,h*3.68),wideWidth=min(w*2.25,h*1.41);
+    const followWidth=tracking?(closeWidth+(wideWidth-closeWidth)*b.wideMix)*(1-range*cos(angle)/distance):normal;
     const width=normal+(followWidth-normal)*tracking;
     const height=width/1.5,focal=height/(2*Math.tan(PI*.05));
     let centerX=w*.5+(near&&w<h?(frame===2?-.057:frame===0?.041:0)*width:0);
     let centerY=h*.5+(near?0:(tilt-.024)*h*(1-tracking));
     if(tracking){
-      const y=(w<h?.13:.42)-oy;
+      const y=(w<h?.13+1.5*b.wideMix:.42+2.61*b.wideMix)-oy;
       const px=focal/(distance-range*cos(angle)-y*sin(angle));
       centerX-=(b.cx*cos(az)-b.cz*sin(az))*px*tracking;
       centerY+=(y*cos(angle)-range*sin(angle))*px*tracking;

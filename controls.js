@@ -1,6 +1,7 @@
 (() => {
   const $=id=>document.getElementById(id);
-  const startAtPier=new URLSearchParams(location.search).get('boat')==='1';
+  const params=new URLSearchParams(location.search);
+  const startAtPier=params.get('boat')==='1'||params.get('tour')==='1';
   const life=window.LakeLife.create(startAtPier?'fish':'tree'), s=life.s, menu=$('activities'),panel=$('music-panel');
   const sky=$('sky'),office=$('office');
   const jobs=Array.from(menu.querySelectorAll('[data-job]'));
@@ -10,6 +11,7 @@
     // Restore the oars after the weather or music popover is dismissed.
     if(!what&&s.mode==='boat'&&(!sky.inert||!panel.inert))what=helm;
     window.lakeBoat?.stop();
+    $('resume-helm').hidden=!!what||s.mode!=='boat';
     for(const [box,key] of [[menu,'actions'],[panel,'list'],[sky,'sky-btn'],[office,'work'],[helm,'sail']]){
       box.inert=what!==box;
       $(key).setAttribute('aria-expanded',String(what===box))
@@ -23,18 +25,32 @@
     window.gardenControls.onFocus?.(value)
   }
   function paint(){
-    const id=[s.mode,s.job,s.stage,s.boat?.phase,s.boat?.destination,s.boat?.wide,s.shelter,s.snowing,s.walk,s.rest<.86,s.season,s.leaving,s.pose,s.recline===1,s.quilt===1,s.quilt>.1,s.blocked,s.bag.length,s.kind,s.cooked,s.released].join('-');
+    const b=s.boat,touring=!!b?.tour;
+    const percent=touring?Math.max(0,Math.floor(b.tour.swept*50/Math.PI)):0;
+    const id=[touring,percent,s.pos[2]<2.5,s.mode,s.job,s.stage,s.boat?.phase,s.boat?.destination,s.boat?.wide,s.shelter,s.snowing,s.walk,s.rest<.86,s.season,s.leaving,s.pose,s.recline===1,s.quilt===1,s.quilt>.1,s.blocked,s.bag.length,s.kind,s.cooked,s.released].join('-');
     if(id===last)return;last=id;
     const {message,count,name,tip}=life.info();
     $('status').textContent=message;
     if(s.boat){
-      const sailing=s.job==='boat',close=sailing&&!s.boat.wide;
+      // A completed tour returns to shore without closing an open weather
+      // or music sheet. Never leave a hidden keyboard shortcut active on land.
+      if(s.mode!=='boat'){
+        $('resume-helm').hidden=true;
+        if(!$('helm').inert)open(null);
+      }
+      const sailing=s.job==='boat',close=sailing&&!b.wide;
       const title=sailing?(close?'Xem rộng hơn':'Theo sát thuyền'):s.follow?'Trở lại toàn cảnh':'Theo dõi nhân vật';
       $('focus-person').title=title;
       $('focus-person').setAttribute('aria-label',title);
       $('focus-person').setAttribute('aria-pressed',String(sailing?close:s.follow));
       $('sail').querySelector('span').textContent=s.mode==='boat'?'Tiếp tục chèo':'Lên thuyền';
-      $('helm-title').textContent=!s.boat.afloat?(s.pos[2]<2.5?'Ra bến':'Lên thuyền'):s.boat.phase==='launch'?'Rời bến':'Chèo thuyền';
+      const ready=b.phase==='free';
+      $('helm-title').textContent=!b.afloat?(s.pos[2]<2.5?'Ra bến':'Lên thuyền'):
+        !ready?'Rời bến':touring?'Dạo quanh đảo':'Chèo thuyền';
+      $('tour').setAttribute('aria-pressed',String(touring));
+      $('tour-label').textContent=touring?'Cầm lái':'Dạo một vòng';
+      $('tour-progress').textContent=touring&&ready?percent+'%':'';
+      $('helm-tip').textContent=!ready?'Chờ thuyền rời bến':touring?'Chạm mũi tên để cầm lái':'Giữ mũi tên hoặc dùng WASD';
     }
     $('count').textContent=s.bag.length;
     $('creel').textContent=count;
@@ -59,7 +75,10 @@
     window.renderOffice?.();open(office)
   };
   $('focus-person').onclick=()=>{
-    if(s.job==='boat'){s.boat.wide=!s.boat.wide;paint();return}
+    if(s.job==='boat'){
+      if(s.boat.tour)s.boat.tour.autoFrame=false;
+      s.boat.wide=!s.boat.wide;paint();return
+    }
     open(null);focus(!s.follow)
   };
   $('keep').onclick=()=>{life.decide(true);paint()};
@@ -68,8 +87,8 @@
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>open(null));
   $('garden').addEventListener('pointerdown',()=>{if($('helm').inert)open(null)});
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){if(menu.inert&&panel.inert&&office.inert&&sky.inert)focus(false);open(null)}
-    if(e.key==='r')focus(false);
+    if(e.key==='Escape'){if(menu.inert&&panel.inert&&office.inert&&sky.inert&&s.job!=='boat')focus(false);open(null)}
+    if(e.key==='r'&&s.job!=='boat')focus(false);
   });
   $('lake-ui').addEventListener('keydown',e=>{const shortcut=/^[pm]$/i.test(e.key)&&e.target.matches('input[type=range],input[type=checkbox]');
     if(!shortcut&&e.key!=='Escape'&&e.target.matches('input,textarea,select,[contenteditable]'))e.stopPropagation()});

@@ -132,21 +132,25 @@
     <button id="actions" aria-expanded="false" aria-controls="activities" aria-label="Hoạt động và giỏ cá"><svg><use href="#i-creel"/></svg><span id="count">0</span><i></i><span id="status">Đang câu cá</span><svg class="tiny"><use href="#i-up"/></svg></button>
     <button id="focus-person" aria-label="Theo dõi nhân vật" title="Theo dõi nhân vật" aria-pressed="false"><svg><use href="#i-focus"/></svg></button>
   </div>
+  <button id="resume-helm" class="glass" aria-controls="helm" hidden><svg><use href="#i-boat"/></svg>Bảng lái</button>
   <section id="helm" class="sheet" inert aria-label="Lái thuyền">
-    <div class="line"><strong id="helm-title">Lên thuyền</strong><button id="berth">Về bến</button><button data-close aria-label="Đóng bảng lái"><svg><use href="#i-x"/></svg></button></div>
+    <div class="line"><strong id="helm-title" aria-live="polite">Lên thuyền</strong><button id="berth">Về bến</button><button data-close aria-label="Đóng bảng lái"><svg><use href="#i-x"/></svg></button></div>
     <div class="rudder">
       <button data-dir="left" aria-label="Rẽ trái"><svg><use href="#i-up"/></svg></button>
       <button data-dir="up" aria-label="Tiến"><svg><use href="#i-up"/></svg></button>
       <button data-dir="down" aria-label="Lùi"><svg><use href="#i-up"/></svg></button>
       <button data-dir="right" aria-label="Rẽ phải"><svg><use href="#i-up"/></svg></button>
     </div>
-    <small>Giữ mũi tên hoặc dùng WASD</small>
+    <button id="tour" aria-pressed="false">
+      <svg aria-hidden="true"><use href="#i-boat"/></svg><span id="tour-label">Dạo một vòng</span><span id="tour-progress"></span>
+    </button>
+    <small id="helm-tip">Chờ thuyền rời bến</small>
   </section>
   <section id="activities" class="sheet" inert aria-label="Hoạt động">
     <div class="line"><strong>Một ngày bên hồ</strong><button data-close aria-label="Đóng hoạt động"><svg><use href="#i-x"/></svg></button></div>
     <div id="creel">Giỏ cá trống</div>
     <div class="choices">
-      <button id="sail" aria-controls="helm" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14q10 3 20 0l-4 5H6zM5 14l1-5a4 4 0 0 1 8 0l1 6M19 14V6h-3m1 1v3"/></svg><span>Lên thuyền</span></button>
+      <button id="sail" aria-controls="helm" aria-expanded="false"><svg aria-hidden="true"><use href="#i-boat"/></svg><span>Lên thuyền</span></button>
       <button data-job="auto">Tự do</button><button data-job="fish">Câu cá</button>
       <button data-job="cook">Nấu ăn</button><button data-job="sleep">Ngủ dưới cây</button>
       <button data-job="tree">Gõ máy dưới cây</button><button data-job="hall">Gõ máy trong đình</button>
@@ -156,6 +160,7 @@
   <div class="decision glass" hidden id="decision"><span id="catch"></span><button id="keep">Giữ cá</button><button id="release">Thả cá</button></div>
   <audio id="lotus" src="lotus.mp3" loop preload="none"></audio>
   <svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-boat" viewBox="0 0 24 24"><path d="M2 14a4 4 0 0 0 4 3h11a5 5 0 0 0 5-5l-8 2H2ZM5 13v-3a4 4 0 0 1 8 0v3m4 0V4h3"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M19 5l-1.5 1.5M22 12h-2m-1 7 -1.5-1.5M12 22v-2M5 19l1.5-1.5M2 12h2M5 5l1.5 1.5"/></symbol>
     <symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 14a4 4 0 0 1-.5-8 6 6 0 0 1 11.3.7A4 4 0 1 1 19 14M9 14l-2 4m6-3-3 6m7-7-2 4"/></symbol>
     <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20m-8.7-15 17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.4L6.5 6M4 14l4 .4L6.5 18M20 10l-4-.4L17.5 6M20 14l-4 .4L17.5 18"/></symbol>
