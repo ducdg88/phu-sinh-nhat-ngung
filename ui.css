@@ -119,3 +119,22 @@
 #garden{transition:filter .8s ease}
 body[data-light=dusk] #garden{filter:sepia(.34) saturate(1.28) brightness(.95)}
 body[data-light=lantern] #garden{filter:saturate(.91) brightness(.74) contrast(1.14)}
+
+/* Leave the entire lake, including both lower corners, visible at rest. */
+#garden-menu{display:none}
+body[data-scene=garden] #lake-ui>:not(#garden-menu),
+body[data-scene=garden] #climate{display:none}
+body[data-scene=garden] #garden{filter:none}
+body[data-scene=garden] #garden-menu{
+  display:flex;align-items:center;gap:16px;position:fixed;
+  right:var(--x);top:var(--y);color:#fffef5;
+  text-shadow:0 1px 5px #082137a3
+}
+#garden-menu .author{padding:10px 0;letter-spacing:.16em}
+#lake-ui #enter-island{
+  background:rgba(15,36,49,.29);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:0 15px;gap:8px;min-height:38px;font-size:.875rem;text-shadow:inherit
+}
+#lake-ui #enter-island:hover,#lake-ui #enter-island:focus-visible{background:rgba(15,36,49,.55)}
+#lake-ui #return-garden{border-top:1px solid #fff3;border-radius:0;font-size:.9rem;color:#f8f1d9}
+@media(pointer:coarse){#lake-ui #enter-island{min-height:44px}}

@@ -99,35 +99,56 @@
   const angles=48, mod=n=>(n%angles+angles)%angles;
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const touch=new Map(),rings=[];
-  let view=null,asked='',zoom=1,tilt=0,heading=-1,season=2,dpr=1,tickTime=0,turn=false,mute=true,previous=0,pinch=0,initial=1,tap=null;
+  let view=null,asked='',zoom=1,tilt=0,heading=0,season=0,dpr=1,tickTime=0,turn=false,mute=true,pinch=0,initial=1,tap=null;
   const fit=()=>{
     dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(32e5/(innerWidth*innerHeight)));
     garden.width=Math.round(innerWidth*dpr);garden.height=Math.round(innerHeight*dpr);
     paint.setTransform(dpr,0,0,dpr,0,0)
   };
-  let boatFrame=0;
+  let boatFrame=0,elapsed=0,source=null,transitionStart=0;
+  const {width,smooth,orbit}=window.lakeView;
+  const nearby=new Map();
+  let azimuth=0,distanceScale=1,elevation=0;
+  function followValue(a,b,rate,dt){
+    return reduce||Math.abs(a-b)<.0001?b:a+(b-a)*(1-Math.exp(-rate*dt))
+  }
   const frameStep=window.depthImages?3:1;
+  function bearing(b){
+    const direction=Math.atan2(b.cx,b.cz)*24/Math.PI;
+    return azimuth+b.camera*(mod(direction-azimuth+24)-24)
+  }
   function request(){
     const s=life.s;
-    const b=s.boat;
+    const b=system.scenic?null:s.boat;
     const follow=b?.camera>0;
-    const close=!follow&&s.follow&&!!s.pose;
+    const close=!system.scenic&&!follow&&s.follow&&!!s.pose;
     if(follow){
       turn=false;
-      const desired=Math.atan2(b.cx,b.cz)*24/Math.PI;
+      const desired=bearing(b);
       const delta=mod(desired-boatFrame+24)-24;
       if(Math.abs(delta)>.62*frameStep)boatFrame=mod(Math.round(desired/frameStep)*frameStep)
     }
-    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(heading/frameStep)*frameStep);
+    const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(azimuth/frameStep)*frameStep);
     const key=(close?'near':'lake')+'-'+season+'-'+i;
     if(asked===key)return;
     asked=key;
     layer(key).then(result=>{
       if(!result){if(asked===key)asked='';return}
       if(key!==asked)return;
-      view=result;
+      const sameAngle=view&&result.frame===view.frame&&result.near===view.near;
+      source=(!reduce&&sameAngle&&view.season!==result.season)?view:null;
+      transitionStart=elapsed;view=result;
+      const last=nearby.get(mod(i-frameStep)),next=nearby.get(mod(i+frameStep));
+      nearby.clear();
       if(!navigator.connection?.saveData&&!close){
-        for(const j of [-frameStep,frameStep])layer('lake-'+season+'-'+mod(i+j))
+        for(const [j,saved] of [[-frameStep,last],[frameStep,next]]){
+          const index=mod(i+j);
+          if(saved&&saved.season===season)nearby.set(index,saved);
+          layer('lake-'+season+'-'+index).then(other=>{
+            if(key===asked&&other)nearby.set(index,other)
+          })
+        }
+        nearby.set(i,result)
       }
     })
   }
@@ -135,11 +156,11 @@
     season=(i+4)%4;player.season=season;player.pluck(season+1,.052);request()
   }
   function reset(){
-    turn=false;heading=-1;zoom=1;tilt=0;request()
+    turn=false;heading=Math.round(azimuth/48)*48;zoom=1;tilt=0;request()
   }
   function resize(){
-    zoom=Math.max(1,Math.min(2.15,zoom));
-    tilt=Math.max(-.39*(zoom-1),Math.min(tilt,.39*(zoom-1)));
+    zoom=Math.max(1/1.46,Math.min(1/.38,zoom));
+    tilt=Math.max(-.048,Math.min(tilt,.245));
   }
   function ripple(x,y){
     rings.push({x,y,born:performance.now()});if(rings.length>9)rings.shift();
@@ -154,13 +175,13 @@
   });
   function tapAt(x,y){
     activate();
-    if(life.s.boat?.camera){ripple(x,y);return}
+    if(!system.scenic&&life.s.boat?.camera){ripple(x,y);return}
     if(life.s.follow){system.focus(false);return}
     if(turn){reset();return}
-    const w=Math.min(innerWidth*1.13,innerHeight*1.107)*zoom;
-    const u=(x-innerWidth/2)/w,v=(y-innerHeight*(.476+tilt))/(w/1.5);
+    const w=width(innerWidth,innerHeight)*zoom;
+    const u=(x-innerWidth/2)/w,v=(y-innerHeight*(.5+tilt))/(w/1.5);
     if(u>-.048&&u<.115&&v<-.02&&v>-.31){
-      turn=true;zoom=1.21;tilt=.067;previous=performance.now();return
+      turn=true;zoom=1/.78;tilt=.04;return
     }
     if(v<.241&&v>-.36&&Math.abs(u)<.39){change(season+1);return}
     ripple(x,y)
@@ -180,7 +201,7 @@
     turn=false;if(life.s.follow)system.focus(false);
     if(touch.size===2)zoom=initial*distance()/pinch;
     else{
-      heading-=(x-a.x)*34/Math.max(534,innerWidth);tilt+=(y-a.y)/innerHeight;
+      heading-=(x-a.x)*4.85*24/Math.PI/Math.max(520,innerWidth);tilt+=(y-a.y)/innerHeight;
       garden.classList.add('dragging')
     }
     resize();request()
@@ -217,14 +238,34 @@
     requestAnimationFrame(tick);
     if(tickTime&&now-tickTime<31)return;
     const dt=tickTime?Math.min(.21,(now-tickTime)*.001):.02;tickTime=now;
-    const s=life.tick(dt);system.paint();
+    elapsed+=dt;
+    const s=system.scenic?life.s:life.tick(dt);
+    if(!system.scenic)system.paint();
     window.lakeSky?.draw(s,season,dt);
-    if(turn&&!reduce&&now-previous>550){heading+=frameStep;previous=now}
+    if(turn&&!reduce)heading+=dt*.035*24/Math.PI;
+    const rate=turn?1.12:11.2;
+    azimuth=followValue(azimuth,heading,rate,dt);
+    distanceScale=followValue(distanceScale,zoom,rate,dt);
+    elevation=followValue(elevation,tilt,rate,dt);
     request();
     if(!view)return;
-    // Keep foreground parallax continuous between discrete panorama frames.
-    const yaw=-.116+(heading+1)*Math.PI/24;
-    target({paint,s,view,zoom,tilt,dpr,yaw,reduce});
+    // The original season blend lasts 6.7 seconds. Never blend different
+    // angles together, or ghosted tree trunks appear during a drag.
+    let frame=view;
+    if(source){
+      const progress=smooth((elapsed-transitionStart)/6.7);
+      if(progress>=1)source=null;
+      else frame={...view,id:source.id+'>'+view.id+'@'+progress,source,progress}
+    }
+    if(!view.near&&!source&&!reduce){
+      const follow=!system.scenic&&s.boat?.camera;
+      const angle=follow?bearing(s.boat):azimuth;
+      const delta=mod(angle-view.frame+24)-24;
+      const neighbour=nearby.get(mod(view.frame+Math.sign(delta)*frameStep));
+      frame=orbit(view,neighbour,delta)
+    }
+    const yaw=frame.frame*Math.PI/24;
+    target({paint,s,view:frame,zoom:distanceScale,tilt:elevation,dpr,yaw,reduce,scenic:system.scenic,time:elapsed});
     if(!document.body.dataset.ready)document.body.dataset.ready='yes';
     for(let k=rings.length-1;k>=0;k--){
       const {x,y,born}=rings[k],age=(now-born)*.001;
@@ -241,11 +282,12 @@
     if(view&&(view.near&&view.frame===0||!view.near&&view.frame===0)){
       const release=name==='splash';
       const y=view.near?.733:.824;
-      const H=view.near?Math.max(innerWidth,Math.min(innerWidth*2.45,innerHeight*1.5))/1.5:Math.min(innerWidth*1.13,innerHeight*1.107)*zoom/1.5;
-      ripple(innerWidth/2+(view.near?(release?.041:.245):release?-.057:.015)*H,innerHeight*(.476+tilt)+(y-.5)*H)
+      const H=view.near?Math.max(innerWidth,Math.min(innerWidth*2.45,innerHeight*1.5))/1.5:width(innerWidth,innerHeight)*zoom/1.5;
+      ripple(innerWidth/2+(view.near?(release?.041:.245):release?-.057:.015)*H,innerHeight*(.5+tilt)+(y-.5)*H)
     }
   });
   system.setSeason=change;system.currentSeason=()=>season;
+  system.onScene=()=>request();
   system.onFocus=on=>{if(on)reset();request()};
   window.lakeSky?.ready();fit();request();requestAnimationFrame(tick)
 })();

@@ -161,7 +161,7 @@
     button.oncontextmenu=e=>e.preventDefault();
   }
   window.addEventListener('keydown',e=>{
-    if((panel.inert&&resume.hidden)||!keys[e.code]||e.altKey||e.metaKey||e.ctrlKey||
+    if(window.gardenControls.scenic||(panel.inert&&resume.hidden)||!keys[e.code]||e.altKey||e.metaKey||e.ctrlKey||
        e.target.closest?.('input,textarea,select,[contenteditable]'))return;
     e.preventDefault();e.stopImmediatePropagation();
     if(!e.repeat){
