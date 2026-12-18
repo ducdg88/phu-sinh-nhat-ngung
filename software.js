@@ -19,7 +19,7 @@
       const c=canvas();c.width=mask.width;c.height=mask.height;
       const g=c.getContext('2d');g.drawImage(mask,0,0);
       const map=g.getImageData(0,0,c.width,c.height);
-      return {id,image,map,water,bank,near:name==='near',frame:+frame};
+      return {id,image,map,water,bank,season:+season,near:name==='near',frame:+frame};
     }).catch(()=>{layers.delete(id);return null});
     if(layers.size>=10)layers.delete(layers.keys().next().value);
     layers.set(id,promise);return promise
@@ -33,6 +33,21 @@
     shore.width=w;shore.height=h;
     const span=min(h,w*.94);
     shoreCtx.drawImage(view.bank,0,h-span,w,span);
+    // Remove the baked foliage in both lower corners. Blend into the clean
+    // water between the trees, leaving the old sky and reflection untouched.
+    shoreCtx.globalCompositeOperation='destination-in';
+    for(const side of [0,1]){
+      const dx=1/(.44*w),dy=1/(.40*span),d=dx*dx+dy*dy;
+      const mask=shoreCtx.createLinearGradient(side*w,h,side*w+(side?-dx:dx)/d,h-dy/d);
+      mask.addColorStop(0,'transparent');
+      mask.addColorStop(.88,'transparent');
+      mask.addColorStop(1,'black');
+      shoreCtx.fillStyle=mask;shoreCtx.fillRect(0,h-span,w,span)
+    }
+    shoreCtx.globalCompositeOperation='destination-over';
+    const img=view.bank;
+    shoreCtx.drawImage(img,.28*img.width,0,.42*img.width,img.height,0,h-span,w,span);
+    shoreCtx.globalCompositeOperation='source-over';
     if(span<h){
       const fade=shoreCtx.createLinearGradient(0,h-span,0,h);
       fade.addColorStop(0,'transparent');fade.addColorStop(.63,'black');
@@ -88,8 +103,6 @@
         bg.fillStyle=edge;bg.fillRect(0,0,w,h);
       }
       bg.globalCompositeOperation='destination-over';
-      // Use the original WebGL shore pass for the two out-of-focus tree
-      // canopies. On tall displays preserve the portrait sky above them.
       if(view.bank&&tracking<1){
         bg.globalAlpha=1-tracking;
         prepareBank(view,w,h);
@@ -111,8 +124,7 @@
     for(let y=0;y<h;y+=stride){
       let run=-1;
       for(let x=0;x<w+12;x+=12){
-        const corner=!tracking&&y>h-(1-Math.min(1,min(x,w-x)/(w*.37)))*.31*min(h,w*.94);
-        const lake=!corner&&x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
+        const lake=x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
         if(lake&&run<0)run=x;
         if(!lake&&run>=0){
           if(x-run>24)rippleRows.push([run,y,min(x,w)-run,stride]);
@@ -158,7 +170,7 @@
     }
     return buf
   }
-  const target=({paint,s,view,zoom,tilt,dpr})=>{
+  const target=({paint,s,view,zoom,tilt,dpr,yaw=view.frame*PI/24,reduce=false})=>{
     const h=innerHeight,w=innerWidth;
     const cam=prepare(view,w,h,zoom,tilt,dpr,s.boat);
     const {c,q,ca,sa,ox,oy,oz,distance,focal,centerX,centerY,map,dx,dy}=cam;
@@ -177,6 +189,9 @@
       if(tag==='boat'||tag==='dolphin'||tag==='lantern')raster(tag,start,end,pool,true);
       raster(tag,start,end,pool,false);
     }
+    window.lakeShore?.draw(paint,{w,h,dpr,season:view.season??s.season,time:s.t,
+      yaw:Math.atan2(sin(yaw),cos(yaw)),pitch:.239+1.62*tilt,zoom,
+      tracking:s.boat?.camera||0,near:view.near,reduce});
     function raster(tag,start,end,pool,mirror){
       let west=w,north=h,east=0,south=0,behind=false;
       for(let i=start;i<end;i+=3){
