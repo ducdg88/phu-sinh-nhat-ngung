@@ -73,11 +73,22 @@ for(const search of ['?boat=1','']){
   const {b,ui,tick,life}=start(search)
   if(!search){
     assert.equal(life.s.job,'tree')
-    ui.actions.onclick()
+    ui['enter-island'].onclick()
+    assert(!ui.activities.inert)
+    ui['return-garden'].onclick()
+    assert(ui.activities.inert)
+    ui['enter-island'].onclick()
     ui.sail.onclick()
   }
   assert(!ui.helm.inert&&!b.tour)
   ui.tour.onclick()
+  if(!search){
+    ui.actions.onclick()
+    ui['return-garden'].onclick()
+    assert(ui.helm.inert&&ui['resume-helm'].hidden)
+    ui['enter-island'].onclick()
+    assert(!ui.helm.inert&&b.tour)
+  }
   tick(25)
   assert(b.afloat&&b.tour)
   if(search)ui.list.onclick()

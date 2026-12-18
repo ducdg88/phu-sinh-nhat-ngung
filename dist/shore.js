@@ -94,19 +94,23 @@
       xy[j+1]=data[i+1]+(flex ? .009*cos((x+dx)*24+t*1.7)*flex : 0)
     }
   }
-  function shade(tree,season){
+  function shade(tree,season,from,progress){
     const {data}=tree;
     const colors=tree.colors??=new Float32Array(data.length/8*3);
     for(let i=0,j=0;i<data.length;i+=8,j+=3){
       const ny=data[i+3],light=.72+.49*ny;
-      let r=data[i+4],g=data[i+5],b=data[i+6];
-      if(season===2){r=1.3*g;b=.14*g;g*=.59}
-      if(season===3){const snow=.65+ny*.38;r=.33*snow;g=.417*snow;b=.53*snow}
+      const autumn=(from===2?1-progress:0)+(season===2?progress:0);
+      const winter=(from===3?1-progress:0)+(season===3?progress:0);
+      const base=1-autumn-winter,snow=(.65+ny*.38)*winter;
+      const green=data[i+5];
+      const r=base*data[i+4]+autumn*1.3*green+.33*snow;
+      const g=(base+.59*autumn)*green+.417*snow;
+      const b=base*data[i+6]+autumn*.14*green+.53*snow;
       colors[j]=min(1,r*light+.02);
       colors[j+1]=min(1,g*light+.05);
       colors[j+2]=min(1,b*light+.08);
     }
-    tree.season=season
+    tree.season=season;tree.progress=progress;tree.from=from
   }
 
   // Rasterize only the two small corner regions. A depth test keeps the
@@ -195,8 +199,8 @@
   }
 
   let trees,buf;
-  function draw(paint,{w,h,dpr,season,time,yaw,pitch,zoom,tracking,near,reduce}){
-    const alpha=(1-tracking)*smooth((1.397/zoom-.55)/.45);
+  function draw(paint,{w,h,dpr,season,time,yaw,pitch,zoom,tracking,near,reduce,from=season,progress=1}){
+    const alpha=(1-tracking)*smooth((1/zoom-.55)/.45);
     if(near||alpha<=.01||!w||!h)return;
     const aspect=w/h,height=h*dpr,t=reduce?0:time;
     if(!buf||buf.aspect!==aspect||buf.height!==height)buf=buffer(aspect,height);
@@ -208,8 +212,9 @@
       const pose=transform(tree.side,aspect,yaw,pitch,t);
       if(pose.y+1-.49*pose.scale<-.025)continue;
       const corner=buf.corners[tree.side<0?0:1];
-      if(corner.time!==t||corner.yaw!==yaw||corner.pitch!==pitch||tree.season!==season){
-        if(tree.season!==season)shade(tree,season);
+      const colorChanged=tree.season!==season||tree.progress!==progress||tree.from!==from;
+      if(corner.time!==t||corner.yaw!==yaw||corner.pitch!==pitch||colorChanged){
+        if(colorChanged)shade(tree,season,from,progress);
         raster(tree,buf,pose,aspect,t);
         soften(buf,tree.side);
         corner.ctx.putImageData(buf.image,0,0);

@@ -30,5 +30,5 @@ for(const layer of ['water','bank'])for(let i=0;i<4;i++){
   assert.equal(read(dir+'views/'+layer+'-'+i+'.webp').toString('ascii',8,12),'WEBP')
 }
 assert(read(dir+'Dao-mot-vong.html','utf8').includes('index.html?view=thu&amp;tour=1'))
-for(const [,name] of html.matchAll(/<script src="([^"]+)"/g))new Script(read(dir+name,'utf8'))
+for(const [,name] of html.matchAll(/<script src="([^"]+)"/g))new Script(read(dir+name.split('?')[0],'utf8'))
 console.log('Water and bank backgrounds, tour link and script entry points verified')

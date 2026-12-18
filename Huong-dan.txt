@@ -6,6 +6,14 @@ Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
 WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
 bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
 
+Ngắm cảnh
+
+• Khi mở index.html, bạn nhìn thẳng vào đảo mùa xuân. Bấm phím 1–4
+  để đổi mùa. Kéo để xoay và nhấn R để trở lại góc mở đầu.
+• Bấm Hoạt động ở góc trên bên phải để mở giỏ, lên thuyền, nghe nhạc
+  hoặc làm việc. Trong giỏ, chọn Ngắm cảnh để ẩn nhân vật và bến thuyền.
+  Nếu đang chèo, thuyền tạm dừng đến khi bạn mở lại Hoạt động.
+
 Lái thuyền
 
 • Mở Dao-mot-vong.html để lên thuyền và dạo quanh đảo mùa thu.

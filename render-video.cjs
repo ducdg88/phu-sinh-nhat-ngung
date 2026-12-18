@@ -21,7 +21,7 @@ Object.assign(globalThis,{
 });
 let seed=81217;
 Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
-for(const mod of ['resident','wildlife','figure','shore','software'])require('./dist/'+mod+'.js');
+for(const mod of ['camera','resident','wildlife','figure','shore','software'])require('./dist/'+mod+'.js');
 const life=window.LakeLife.create(),s=life.s;
 window.gardenControls={life,setSeason(){},paint(){}};
 require('./dist/climate.js');

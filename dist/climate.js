@@ -2,7 +2,7 @@
   const $=id=>document.getElementById(id),sys=window.gardenControls,life=sys.life;
   const canvas=$('climate'),ctx=canvas.getContext('2d'),sky=$('sky');
   const names=['Xuân','Hạ','Thu','Đông'];
-  let light='day',season=window.location?2:0,mode='auto',weather='',progress=0,years=false,clock=0,rain=0,snow=0,ready=false,previous=-.1;
+  let light='day',season=0,mode='sun',weather='',progress=0,years=false,clock=0,rain=0,snow=0,ready=false,previous=-.1;
   const save=()=>{try{localStorage.setItem('island.weather',JSON.stringify({mode,season,years,light}))}catch{}};
   try{
     const cached=JSON.parse(localStorage.getItem('island.weather'));
@@ -11,11 +11,21 @@
       mode=cached.mode;season=cached.season;years=!!cached.years
     }
   }catch{}
-  if(window.location&&new URLSearchParams(location.search).get('view')==='thu'){
+  const autumn=window.location&&new URLSearchParams(location.search).get('view')==='thu';
+  if(sys.scenic)season=0;
+  if(autumn){
     light='day';season=2;mode='sun';years=false;
+  }
+  const vista=$('vista');
+  if(document.body&&vista){
+    vista.src='views/lake-'+season+'-0.webp';
+    document.body.style.setProperty('--lake','url("views/water-'+season+'.webp")')
   }
   const fit=()=>{
     const r=Math.min(1.5,window.devicePixelRatio||1);
+    if(vista&&document.body){
+      vista.style.width=window.lakeView.width(innerWidth,innerHeight)+'px'
+    }
     canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);
     ctx.setTransform(r,0,0,r,0,0);
   };
@@ -38,7 +48,7 @@
     $('weather-tip').textContent=life.s.mode==='boat'?'Chọn Về bến để lên bờ. Bạn vẫn có thể chèo khi trời mưa hoặc có tuyết.':type==='rain'?'Đang mưa. Bếp đã tắt, nhân vật vào đình trú mưa.':type==='snow'?'Tuyết đang rơi. Nhân vật làm việc trong đình.':mode==='auto'?'Trời sẽ đổi từ nắng sang mưa hoặc tuyết theo mùa.':'Trời quang, có thể sinh hoạt ngoài trời.';
     life.s.season=season;life.s.snowing=type==='snow';
     life.shelter(type!=='sun');sys.paint();
-    save()
+    if(!sys.scenic)save()
   }
   sky.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{
     light=b.dataset.light;update(true)
@@ -75,7 +85,7 @@
   }
   function draw(s,actual,dt){
     fresh=false;
-    if(!ready)return;
+    if(!ready||sys.scenic)return;
     clock+=dt;progress=(progress+dt)%216;
     if(years&&clock>=216){clock=0;season=(season+1)%4;sys.setSeason(season);update(true)}
     else if(actual!==season){season=actual;clock=0;update(true)}
@@ -84,6 +94,12 @@
     rain+=((weather==='rain'?1:0)-rain)*f;
     snow+=((weather==='snow'?1:season===3?.29:0)-snow)*f;
     const t=s.t,w=innerWidth,h=innerHeight;
+    // In sunlight the native garden already simulates the sky, vegetation,
+    // pollen and seasonal particles at the proper depth.
+    if(document.body?.dataset.gpu&&light==='day'&&rain<.002&&weather==='sun'){
+      if(previous>=0)ctx.clearRect(0,0,w,h);
+      previous=-1;return
+    }
     if(t-previous<(lowMotion?.071:.032))return;previous=t;fresh=true;
     ctx.clearRect(0,0,w,h);
     ctx.save();
@@ -159,5 +175,13 @@
     }
     ctx.restore()
   }
-  window.lakeSky={draw,glow,refresh:()=>update(true),ready(){ready=true;sys.setSeason(season);update(true)}}
+  function sceneChanged(){
+    if(!ready||sys.scenic)return;
+    season=sys.currentSeason();
+    update(true)
+  }
+  window.lakeSky={draw,glow,sceneChanged,refresh:()=>update(true),ready(){
+    ready=true;sys.setSeason(season);
+    if(!sys.scenic)update(true)
+  }}
 })();

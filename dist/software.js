@@ -24,36 +24,30 @@
     if(layers.size>=10)layers.delete(layers.keys().next().value);
     layers.set(id,promise);return promise
   }
-  const shore=canvas(),shoreCtx=shore.getContext('2d');
-  let bankKey='';
+  const banks=new Map();
   function prepareBank(view,w,h){
-    const key=[view.bank.src,w,h].join('/');
-    if(key===bankKey)return;
-    bankKey=key;
+    const key=[view.season,w,h].join('/');
+    if(banks.has(key))return banks.get(key);
+    const shore=canvas(),shoreCtx=shore.getContext('2d');
     shore.width=w;shore.height=h;
-    const span=min(h,w*.94);
-    shoreCtx.drawImage(view.bank,0,h-span,w,span);
+    shoreCtx.drawImage(view.bank,0,0,w,h);
     // Remove the baked foliage in both lower corners. Blend into the clean
     // water between the trees, leaving the old sky and reflection untouched.
     shoreCtx.globalCompositeOperation='destination-in';
     for(const side of [0,1]){
-      const dx=1/(.44*w),dy=1/(.40*span),d=dx*dx+dy*dy;
+      const dx=1/(.44*w),dy=1/(.40*h),d=dx*dx+dy*dy;
       const mask=shoreCtx.createLinearGradient(side*w,h,side*w+(side?-dx:dx)/d,h-dy/d);
       mask.addColorStop(0,'transparent');
       mask.addColorStop(.88,'transparent');
       mask.addColorStop(1,'black');
-      shoreCtx.fillStyle=mask;shoreCtx.fillRect(0,h-span,w,span)
+      shoreCtx.fillStyle=mask;shoreCtx.fillRect(0,0,w,h)
     }
     shoreCtx.globalCompositeOperation='destination-over';
     const img=view.bank;
-    shoreCtx.drawImage(img,.28*img.width,0,.42*img.width,img.height,0,h-span,w,span);
+    shoreCtx.drawImage(img,.28*img.width,0,.42*img.width,img.height,0,0,w,h);
     shoreCtx.globalCompositeOperation='source-over';
-    if(span<h){
-      const fade=shoreCtx.createLinearGradient(0,h-span,0,h);
-      fade.addColorStop(0,'transparent');fade.addColorStop(.63,'black');
-      shoreCtx.globalCompositeOperation='destination-in';
-      shoreCtx.fillStyle=fade;shoreCtx.fillRect(0,0,w,h)
-    }
+    if(banks.size>=2)banks.delete(banks.keys().next().value);
+    banks.set(key,shore);return shore
   }
   let last='',rippleRows=[],camera;
   function prepare(view,w,h,zoom,tilt,dpr,b){
@@ -61,25 +55,22 @@
     const key=[view.id,w,h,zoom,tilt,dpr,tracking,tracking&&b.cx,tracking&&b.cz,tracking&&b.wideMix].join('/');
     if(last===key)return camera;
     last=key;
-    const {image,map,near,frame}=view;
+    const {map,near,frame,source,progress}=view;
     const [az,angle,distance,ox,oy,oz]=near?closeups[frame]:[frame*PI/24,.304,39,0,2.12,0];
-    const normal=near?max(w,h*1.5):min(w*1.13,h*1.107)*zoom;
-    const range=tracking?b.cx*sin(az)+b.cz*cos(az):0;
-    // Offset the panorama, depth map and model projection by the same amount.
-    // Counteract perspective zoom as the boat approaches the camera.
-    // In the wide view, include the pavilion and leave room above the
-    // touch controls on portrait screens.
-    const closeWidth=min(w*4.05,h*3.68),wideWidth=min(w*2.25,h*1.41);
-    const followWidth=tracking?(closeWidth+(wideWidth-closeWidth)*b.wideMix)*(1-range*cos(angle)/distance):normal;
+    const normal=near?max(w,h*1.5):window.lakeView.width(w,h)*zoom;
+    const shot=tracking?window.lakeView.boat(b,w,h):null;
+    // Project the same aim point, boat and depth map into the captured lens.
+    const range=tracking?shot.x*sin(az)+shot.z*cos(az):0;
+    const depthAtAim=tracking?distance-range*cos(angle)-(shot.y-oy)*sin(angle):distance;
+    const followWidth=tracking?1.5*h*depthAtAim/shot.distance:normal;
     const width=normal+(followWidth-normal)*tracking;
     const height=width/1.5,focal=height/(2*Math.tan(PI*.05));
     let centerX=w*.5+(near&&w<h?(frame===2?-.057:frame===0?.041:0)*width:0);
-    let centerY=h*.5+(near?0:(tilt-.024)*h*(1-tracking));
+    let centerY=h*.5+(near?0:tilt*h*(1-tracking));
     if(tracking){
-      const y=(w<h?.13+1.5*b.wideMix:.42+2.61*b.wideMix)-oy;
-      const px=focal/(distance-range*cos(angle)-y*sin(angle));
-      centerX-=(b.cx*cos(az)-b.cz*sin(az))*px*tracking;
-      centerY+=(y*cos(angle)-range*sin(angle))*px*tracking;
+      const px=focal/depthAtAim;
+      centerX-=(shot.x*cos(az)-shot.z*sin(az))*px*tracking;
+      centerY+=((shot.y-oy)*cos(angle)-range*sin(angle))*px*tracking;
     }
     const top=centerY-height/2,left=centerX-width/2;
     const size=min(1.75,dpr);
@@ -88,7 +79,12 @@
     }else bg.clearRect(0,0,w,h);
     bg.setTransform(size,0,0,size,0,0);
     bg.imageSmoothingQuality='medium';
-    bg.drawImage(image,left,top,width,height);
+    if(source){
+      bg.drawImage(source.image,left,top,width,height);
+      bg.globalAlpha=progress
+    }
+    bg.drawImage(view.image,left,top,width,height);
+    bg.globalAlpha=1;
     if(top>0||top+height<h||left>0||left+width<w){
       // Feather the lake edge into the season's own portrait water pass.
       const blend=bg.createLinearGradient(0,top,0,top+height);
@@ -103,14 +99,23 @@
         bg.fillStyle=edge;bg.fillRect(0,0,w,h);
       }
       bg.globalCompositeOperation='destination-over';
-      if(view.bank&&tracking<1){
-        bg.globalAlpha=1-tracking;
-        prepareBank(view,w,h);
-        bg.drawImage(shore,0,0,w,h);
-        bg.globalAlpha=1;
+      // In destination-over mode, add the incoming lake first. Its
+      // remaining transparency determines the old season's contribution.
+      // The portrait water already includes a reflection at its centre.
+      // Adding a bottom-aligned bank on a phone would show a second island.
+      function fillWater(layer,alpha){
+        if(layer.bank&&w>h&&tracking<1){
+          bg.globalAlpha=(1-tracking)*alpha;
+          bg.drawImage(prepareBank(layer,w,h),0,0,w,h);
+        }
+        const scale=max(w/layer.water.width,h/layer.water.height),wb=layer.water.width*scale,hb=layer.water.height*scale;
+        bg.globalAlpha=alpha===1?1:alpha*tracking;
+        if(!layer.bank||w<=h)bg.globalAlpha=alpha;
+        bg.drawImage(layer.water,(w-wb)/2,(h-hb)/2,wb,hb);
+        bg.globalAlpha=1
       }
-      const scale=max(w/view.water.width,h/view.water.height),wb=view.water.width*scale,hb=view.water.height*scale;
-      bg.drawImage(view.water,(w-wb)/2,(h-hb)/2,wb,hb);
+      fillWater(view,source?progress:1);
+      if(source)fillWater(source,1);
       bg.globalCompositeOperation='source-over';
     }
     const dx=map.width/width,dy=map.height/height;
@@ -170,11 +175,18 @@
     }
     return buf
   }
-  const target=({paint,s,view,zoom,tilt,dpr,yaw=view.frame*PI/24,reduce=false})=>{
+  const target=({paint,s,view,zoom,tilt,dpr,yaw=view.frame*PI/24,reduce=false,scenic=false,time=s.t})=>{
     const h=innerHeight,w=innerWidth;
-    const cam=prepare(view,w,h,zoom,tilt,dpr,s.boat);
+    const boat=scenic?null:s.boat;
+    const cam=prepare(view,w,h,zoom,tilt,dpr,boat);
     const {c,q,ca,sa,ox,oy,oz,distance,focal,centerX,centerY,map,dx,dy}=cam;
-    flow(paint,w,h,cam,s.t);
+    flow(paint,w,h,cam,reduce?0:time);
+    const foreground=()=>window.lakeShore?.draw(paint,{w,h,dpr,season:view.season??s.season,time,
+      from:view.source?.season,progress:view.progress,
+      yaw:Math.atan2(sin(yaw),cos(yaw)),pitch:.304+1.62*tilt*(1-(boat?.camera||0)),
+      zoom:zoom+(1-zoom)*(boat?.camera||0),
+      tracking:boat?.camera?boat.camera*(1-boat.wideMix):0,near:view.near,reduce});
+    if(scenic){foreground();return}
     const {vertices:v,colors,parts,lights}=window.LakeModel(s,true);
     if(lights)window.lakeSky?.glow(lights,([x,y,z])=>{
       const u=(x-ox)*q+(z-oz)*c,z0=ca*u+sa*(y-oy);
@@ -189,9 +201,7 @@
       if(tag==='boat'||tag==='dolphin'||tag==='lantern')raster(tag,start,end,pool,true);
       raster(tag,start,end,pool,false);
     }
-    window.lakeShore?.draw(paint,{w,h,dpr,season:view.season??s.season,time:s.t,
-      yaw:Math.atan2(sin(yaw),cos(yaw)),pitch:.239+1.62*tilt,zoom,
-      tracking:s.boat?.camera||0,near:view.near,reduce});
+    foreground();
     function raster(tag,start,end,pool,mirror){
       let west=w,north=h,east=0,south=0,behind=false;
       for(let i=start;i<end;i+=3){
@@ -259,5 +269,5 @@
       paint.globalAlpha=1
     }
   };
-  window.softwarePerson={target,layer}
+  window.softwarePerson={target,layer,prepare}
 })();

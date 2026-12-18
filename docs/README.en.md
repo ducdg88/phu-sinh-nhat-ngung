@@ -6,6 +6,8 @@
 
 [![A summer garden with a fishing dock and a wooden pavilion on a small island](phu-sinh-nhat-ngung.jpg)](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip)
 
+The opening view uses the original spring garden. Select **Hoạt động** in the upper right for the workspace and boat. Choose **Ngắm cảnh** in the activities menu to pause the trip and return to the garden. The direct boat links still open at the pier.
+
 ## Try the boat
 
 [Take one lap around the island](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1) or [steer from the pier](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1). Open `Dao-mot-vong.html` in the extracted offline folder for the same tour. The skiff returns after one lap. Press an arrow key, WASD or a touch control to steer yourself. **Dạo một vòng** starts a new lap and **Về bến** returns to shore. Use the viewfinder to keep the camera near the boat or see the whole island.

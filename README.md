@@ -1,5 +1,9 @@
 # Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
+[**Ngắm đảo mùa xuân**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=goc) · [**Vào đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?activities=1)
+
+Trang mở ở góc nhìn của khu vườn gốc. Kéo để xoay, cuộn để thu phóng, bấm **1–4** để đổi mùa và **R** để trở về góc ban đầu. Chọn **Hoạt động** ở góc trên bên phải để hiện nhân vật, bến thuyền và các công cụ. Chọn **Ngắm cảnh** trong giỏ để trở về khu vườn ngay trên trang. Khi đó, chuyến thuyền tạm dừng.
+
 [**Dạo một vòng quanh đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1) · [**Tự chèo từ bến**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&boat=1) · [**Dạo bằng bản nhẹ**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1&lite=1) · [Toàn cảnh Thu · Nắng](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu)
 
 [**Tải bản thử có thuyền**](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip) · Giải nén toàn bộ thư mục rồi mở `Dao-mot-vong.html` để đi một vòng hoặc `index.html` để tự chọn hoạt động.
@@ -25,7 +29,7 @@
 ## Mở văn phòng trong ba bước
 
 1. [Tải bản dùng ngay cho máy tính](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip), giải nén toàn bộ thư mục, rồi mở **`index.html`** bằng trình duyệt.
-2. Chọn **Làm việc → Thêm dự án**. Nhập tên, thêm liên kết nếu có, rồi chọn **Lưu dự án**. Bạn có thể gom YouTube Studio và các công cụ khác vào cùng một dự án.
+2. Chọn **Hoạt động → Làm việc → Thêm dự án**. Nhập tên, thêm liên kết nếu có, rồi chọn **Lưu dự án**. Bạn có thể gom YouTube Studio và các công cụ khác vào cùng một dự án.
 3. Thêm việc đầu tiên và bấm **Bắt đầu** để tính giờ. Muốn nghe nhạc, nhấn **P**. Nhạc mặc định tắt và âm lượng lần đầu là 15%.
 
 [Hướng dẫn điều khiển](Huong-dan.txt) · [Bản mã nguồn đầy đủ](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen.zip) · [Ghi chú kỹ thuật](docs/technical-notes.md)
@@ -57,7 +61,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Nếu triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc. Trình duyệt hỗ trợ WebGL 2 cho phép xoay tự do. Khi WebGL 2 không khả dụng, bản web dùng 48 góc toàn cảnh mỗi mùa, bản ngoại tuyến gọn hơn dùng 16 góc. Cả hai có ba góc cận cảnh mỗi mùa.
 
-Ở [góc nhìn toàn đảo của bản nhẹ](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&lite=1), hai tán cây ven hồ đung đưa theo gió. Kéo ngang để xem cành lá thay đổi vị trí theo góc nhìn. Khi theo sát nhân vật hoặc thuyền, hai tán cây khuất đi. Nếu thiết bị bật giảm chuyển động, gió trên hai tán cây ở bản nhẹ sẽ dừng.
+Ở [góc nhìn toàn đảo của bản nhẹ](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&lite=1), hai tán cây ven hồ đung đưa theo gió. Kéo ngang để xem cành lá thay đổi vị trí theo góc nhìn. Khi theo sát nhân vật hoặc thuyền, hai tán cây khuất đi. Chuyển sang góc rộng trên thuyền để thấy hai tán cây trở lại. Nếu thiết bị bật giảm chuyển động, gió trên hai tán cây ở bản nhẹ sẽ dừng.
 
 Mở giỏ hoạt động → **Lên thuyền**. Đợi nhân vật ngồi xuống rồi giữ WASD, phím mũi tên hoặc các nút cảm ứng để chèo. Camera bám theo thuyền, nút khung ngắm đổi khoảng cách. Chọn **Về bến** để cập bờ. Trong bảng thời tiết, chọn **Hoàng hôn** hoặc **Hoa đăng** để đổi ánh sáng. Nếu máy chạy chậm, thêm `?lite=1` vào cuối địa chỉ trang để dùng chế độ nhẹ.
 
@@ -83,6 +87,7 @@ node test-motion.mjs
 node test-boat.mjs
 node test-helm.mjs
 node test-shore.mjs
+node test-garden.mjs
 node test-music.mjs
 ```
 
@@ -95,7 +100,7 @@ node --expose-gc render-video.cjs 2
 node --expose-gc render-video.cjs 3
 ```
 
-[Bản thử ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen-offline) có 103 tệp. Tệp `Phu-Sinh-Lai-Thuyen.zip` ở thư mục gốc lưu bản chèo tay trước khi có chế độ dạo tự động.
+[Bản thử ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen-offline) có 104 tệp. Tệp `Phu-Sinh-Lai-Thuyen.zip` ở thư mục gốc lưu bản chèo tay trước khi có chế độ dạo tự động.
 
 Nhánh [offline](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/offline) chứa đủ 95 tệp của bản dùng ngay. Để khôi phục chính xác tệp ZIP gốc từ hai phần trong `dist/`, chạy `node restore-offline.mjs` ở nhánh `main`. Lệnh này kiểm tra SHA-256 trước khi ghi và giữ nguyên tệp đã có.
 
