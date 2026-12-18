@@ -222,7 +222,9 @@
     if(turn&&!reduce&&now-previous>550){heading+=frameStep;previous=now}
     request();
     if(!view)return;
-    target({paint,s,view,zoom,tilt,dpr});
+    // Keep foreground parallax continuous between discrete panorama frames.
+    const yaw=-.116+(heading+1)*Math.PI/24;
+    target({paint,s,view,zoom,tilt,dpr,yaw,reduce});
     if(!document.body.dataset.ready)document.body.dataset.ready='yes';
     for(let k=rings.length-1;k>=0;k--){
       const {x,y,born}=rings[k],age=(now-born)*.001;

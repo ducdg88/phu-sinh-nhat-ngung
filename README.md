@@ -57,6 +57,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Nếu triển khai trên máy chủ tĩnh, chọn `dist/` làm thư mục gốc. Trình duyệt hỗ trợ WebGL 2 cho phép xoay tự do. Khi WebGL 2 không khả dụng, bản web dùng 48 góc toàn cảnh mỗi mùa, bản ngoại tuyến gọn hơn dùng 16 góc. Cả hai có ba góc cận cảnh mỗi mùa.
 
+Ở [góc nhìn toàn đảo của bản nhẹ](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&lite=1), hai tán cây ven hồ đung đưa theo gió. Kéo ngang để xem cành lá thay đổi vị trí theo góc nhìn. Khi theo sát nhân vật hoặc thuyền, hai tán cây khuất đi. Nếu thiết bị bật giảm chuyển động, gió trên hai tán cây ở bản nhẹ sẽ dừng.
+
 Mở giỏ hoạt động → **Lên thuyền**. Đợi nhân vật ngồi xuống rồi giữ WASD, phím mũi tên hoặc các nút cảm ứng để chèo. Camera bám theo thuyền, nút khung ngắm đổi khoảng cách. Chọn **Về bến** để cập bờ. Trong bảng thời tiết, chọn **Hoàng hôn** hoặc **Hoa đăng** để đổi ánh sáng. Nếu máy chạy chậm, thêm `?lite=1` vào cuối địa chỉ trang để dùng chế độ nhẹ.
 
 ## Mã và tài nguyên
@@ -80,6 +82,7 @@ node check.mjs
 node test-motion.mjs
 node test-boat.mjs
 node test-helm.mjs
+node test-shore.mjs
 node test-music.mjs
 ```
 
@@ -92,7 +95,7 @@ node --expose-gc render-video.cjs 2
 node --expose-gc render-video.cjs 3
 ```
 
-[Bản thử ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen-offline) có 102 tệp. Tệp `Phu-Sinh-Lai-Thuyen.zip` ở thư mục gốc lưu bản chèo tay trước khi có chế độ dạo tự động.
+[Bản thử ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen-offline) có 103 tệp. Tệp `Phu-Sinh-Lai-Thuyen.zip` ở thư mục gốc lưu bản chèo tay trước khi có chế độ dạo tự động.
 
 Nhánh [offline](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/offline) chứa đủ 95 tệp của bản dùng ngay. Để khôi phục chính xác tệp ZIP gốc từ hai phần trong `dist/`, chạy `node restore-offline.mjs` ở nhánh `main`. Lệnh này kiểm tra SHA-256 trước khi ghi và giữ nguyên tệp đã có.
 

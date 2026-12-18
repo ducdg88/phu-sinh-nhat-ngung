@@ -193,7 +193,9 @@
       });
       try{if(new URLSearchParams(location.search).get('lite')!=='1')gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
       if(gpu)document.body.dataset.gpu='yes';
-      (gpu?load('garden.js').then(()=>load('webgl-person.js')):load('software.js').then(()=>load('panorama.js')))
+      const version=location.protocol==='file:'?'':'?v=shore1';
+      (gpu?load('garden.js').then(()=>load('webgl-person.js')):
+        Promise.all([load('shore.js'+version),load('software.js'+version)]).then(()=>load('panorama.js'+version)))
         .catch(()=>{document.getElementById('notice').hidden=false});
     })();
   </script>
