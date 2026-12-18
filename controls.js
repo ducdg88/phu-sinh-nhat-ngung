@@ -11,7 +11,7 @@
     // Restore the oars after the weather or music popover is dismissed.
     if(!what&&s.mode==='boat'&&(!sky.inert||!panel.inert))what=helm;
     window.lakeBoat?.stop();
-    $('resume-helm').hidden=!!what||s.mode!=='boat';
+    $('resume-helm').hidden=!!window.gardenControls?.scenic||!!what||s.mode!=='boat';
     for(const [box,key] of [[menu,'actions'],[panel,'list'],[sky,'sky-btn'],[office,'work'],[helm,'sail']]){
       box.inert=what!==box;
       $(key).setAttribute('aria-expanded',String(what===box))
@@ -93,6 +93,28 @@
   $('lake-ui').addEventListener('keydown',e=>{const shortcut=/^[pm]$/i.test(e.key)&&e.target.matches('input[type=range],input[type=checkbox]');
     if(!shortcut&&e.key!=='Escape'&&e.target.matches('input,textarea,select,[contenteditable]'))e.stopPropagation()});
   $('lake-ui').addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
-  window.gardenControls={life,focus,paint,choose,open};
+  // The garden keeps its own camera and season. Activities are optional
+  // scene objects. Do not recreate the renderer or reset the orbit to switch.
+  const controls=window.gardenControls={life,focus,paint,choose,open,
+    scenic:!startAtPier&&params.get('activities')!=='1'};
+  function setScene(scenic){
+    controls.scenic=scenic;
+    if(document.body)document.body.dataset.scene=scenic?'garden':'activities';
+    if(scenic){
+      focus(false);
+      open(null);
+      $('resume-helm').hidden=true;
+    }else{
+      const sailing=s.mode==='boat';
+      open(sailing?$('helm'):menu);
+      (sailing?$('berth'):$('sail')).focus?.({preventScroll:true})
+    }
+    window.lakeSky?.sceneChanged();
+    controls.onScene?.(scenic);
+    if(scenic)$('enter-island').focus?.({preventScroll:true});
+  }
+  if(document.body)document.body.dataset.scene=controls.scenic?'garden':'activities';
+  $('enter-island').onclick=()=>setScene(false);
+  $('return-garden').onclick=()=>setScene(true);
   paint();
 })();

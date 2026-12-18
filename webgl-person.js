@@ -1,6 +1,6 @@
 // The character participates in the existing depth, multisample, mirror and post-processing passes.
 (() => {
-  const {life}=window.gardenControls;
+  const controls=window.gardenControls,{life}=controls;
   // The base scene enables its synth on the first click. Keep it opt-in.
   br=true;
   const soundSync=cn.sync.bind(cn);
@@ -43,10 +43,10 @@
   const underwater=new Dt(pool,new wt({side:2,vertexShader:mat.vertexShader,fragmentShader:
     'varying vec3 c; void main(){gl_FragColor=vec4(c*vec3(.96,1.,.94),.95);}'}));
   underwater.frustumCulled=false;
-  for(const fish of qi.fish.scene.children)fish.scale.multiplyScalar(.56);
+
   pool.setDrawRange(0,data.pool);geo.setDrawRange(data.pool,data.count-data.pool);
   const model=new Dt(geo,mat);
-  model.frustumCulled=false;model.layers.set(2);lp.add(model);
+  model.frustumCulled=false;model.layers.set(2);
   life.effects(name=>{
     fp(name==='splash'?-.6:.16,name==='splash'?4.25:4.85,.64);
     cn.pluck(name==='strike'?8:6,.034)
@@ -58,17 +58,12 @@
   // camera points away from the world origin. Its vertex shader uses clip space.
   const render=qi.gl.render.bind(qi.gl);
   qi.gl.render=(scene,cam)=>{
-    if(scene===qi.fish.scene){
+    if(!controls.scenic&&scene===qi.fish.scene){
       scene.add(underwater);
       try{return render(scene,cam)}finally{scene.remove(underwater)}
     }
     if(scene.children.length===1 && scene.children[0].material?.uniforms?.foreground){
-      const quad=scene.children[0];quad.frustumCulled=false;
-      if(!quad.sharp){
-        quad.sharp=true;
-        quad.material.fragmentShader=quad.material.fragmentShader.replace('.037*(grain-','.006*(grain-').replace('far*.87','far*.18');
-        quad.material.needsUpdate=true
-      }
+      scene.children[0].frustumCulled=false;
     }
     return render(scene,cam)
   };
@@ -83,12 +78,21 @@
   window.lakeSky?.ready();
   // Resolve the saved season before the first frame instead of fading in from spring.
   Vs.copy(Ao);mn.season.value.copy(Ao);bo=-10;
-  // Frame the whole island and leave room for the reflection and near branches.
-  const vista={yaw:-.116,tilt:.239,zoom:1.397};
-  Object.assign(ks,vista);Object.assign($t,vista);Object.assign(_t,vista);
-  if(life.s.follow)focusChange(true);
+  // Keep the native orbit, reset target, fish, lighting and final shader.
+  // The extension participates in the scene and reflection only while active.
+  controls.onScene=scenic=>{
+    if(scenic){
+      lp.remove(model);blend=0;lights=null
+    }else{
+      lp.add(model);previous=-1;
+      if(life.s.follow)focusChange(true)
+    }
+    qi.refresh()
+  };
+  controls.onScene(controls.scenic);
   qi.draw=(target,changed)=>{
     const dt=before<0?.016:Math.min(.11,Ot-before);before=Ot;
+    if(controls.scenic)return drawGarden(target,changed);
     const s=life.tick(dt);
     window.lakeSky?.draw(s,Ir,dt);
     if(Ot-previous>.030||s.walk||s.boat?.afloat){
@@ -123,15 +127,20 @@
     // the island behind it, even when backing up or rounding the far shore.
     const b=s.boat;
     if(b?.camera){
-      const az=Math.atan2(b.cx,b.cz),pitch=.34+.09*b.wideMix;
-      const distance=(12.6+21*b.wideMix)*Math.max(1,1.04/Mr.aspect);
+      const shot=window.lakeView.boat(b,innerWidth,innerHeight);
+      const a=b.camera;
+      // Follow an arc when boarding from the far shore. Interpolating two
+      // opposite eye positions would take the camera through the island.
+      eye.copy(Mr.position).sub(target);
+      const start=Math.atan2(eye.x,eye.z),delta=Math.atan2(b.cx,b.cz)-start;
+      const az=start+a*Math.atan2(Math.sin(delta),Math.cos(delta));
+      const pitch=(1-a)*Math.atan2(eye.y,Math.hypot(eye.x,eye.z))+a*shot.pitch;
+      const distance=(1-a)*eye.length()+a*shot.distance;
       const arm=distance*Math.cos(pitch);
-      look.set(b.cx,Mr.aspect<1?.16+1.5*b.wideMix:.47+2.3*b.wideMix,b.cz);
-      eye.set(arm*Math.sin(az),distance*Math.sin(pitch),arm*Math.cos(az)).add(look);
-      target.lerp(look,b.camera);
-      Mr.position.lerp(eye,b.camera);
+      target.lerp(look.set(shot.x,shot.y,shot.z),a);
+      Mr.position.set(arm*Math.sin(az),distance*Math.sin(pitch),arm*Math.cos(az)).add(target);
       Mr.lookAt(target);
-      mn.bank.value*=1-b.camera;
+      mn.bank.value=mn.bank.value*(1-a)+a*b.wideMix;
     }
     drawGarden(target,changed||blend>.001&&blend<.997||!!b?.camera);
     if(lights)window.lakeSky?.glow(lights,p=>{

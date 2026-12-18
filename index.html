@@ -46,7 +46,7 @@
         "Nhạc nền trực tuyến và ngoại tuyến",
         "Khu vườn 3D với bốn mùa, mưa và tuyết"
       ],
-      "downloadUrl": "https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip"
+      "downloadUrl": "https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip"
     },
     {
       "@type": "SoftwareSourceCode",
@@ -70,20 +70,19 @@
 </style>
   <!-- Original interactive landscape and credit by 歸藏 · https://guizang-isle.op7418.chatgpt.site/ -->
   <style>
-    #vista, #veil { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; user-select:none; }
-    #vista {z-index:0}
-    @media(max-aspect-ratio:1/1){#vista{object-fit:contain;background:center / 100% 100% url(views/bank-2.webp)}}
-    #veil {z-index:0; opacity:0}
+    #vista {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:150vh;pointer-events:none;user-select:none}
+    body:not([data-ready]) {background:var(--lake, #365d7c) center / cover fixed}
+    body:not([data-ready]) #vista {mask-image:linear-gradient(to bottom, transparent,#000 10%,#000 90%,transparent),linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
     canvas {background:transparent}
-    body[data-gpu] canvas {opacity:0}
+    body:not([data-ready]) canvas {opacity:0}
     body[data-ready="yes"] canvas {opacity:1}
     body[data-ready="yes"] #vista {display:none}
     .author {z-index:1}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
-  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui.css?v=lake2">
 </head>
-<body>
+<body data-scene="garden">
   <noscript>
     <style>body{overflow:auto}#lake-ui,canvas,#vista{display:none!important}main{max-width:38rem;margin:10vh auto;padding:1.8rem;color:#fffaf0;font:1rem/1.65 system-ui,sans-serif}main a{color:#ffedb6}</style>
     <main lang="vi">
@@ -92,15 +91,16 @@
       <p><a href="https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/main/videos">Xem ba video bên hồ</a> · <a href="https://github.com/ducdg88/phu-sinh-nhat-ngung">Hướng dẫn và mã nguồn</a></p>
     </main>
   </noscript>
-  <picture>
-
-    <img id="vista" src="views/thu.jpg" alt="" fetchpriority="high" draggable="false">
-  </picture>
+  <img id="vista" alt="" fetchpriority="high" draggable="false">
   <canvas lang="zh-CN" id="garden" aria-label="一座可以游赏的湖心庭园" tabindex="0"></canvas>
   <canvas id="climate" aria-hidden="true"></canvas>
   <!-- lake-controls -->
   <div id="notice" role="status" hidden>Cảnh chưa tải được. Vui lòng tải lại trang.</div>
 <div id="lake-ui" lang="vi">
+  <div id="garden-menu">
+    <a class="author" href="https://x.com/op7418" target="_blank" rel="noopener noreferrer" aria-label="歸藏 · X">歸藏</a>
+    <button id="enter-island" aria-controls="activities" title="Chèo thuyền, làm việc và đổi thời tiết"><svg aria-hidden="true"><use href="#i-boat"/></svg>Hoạt động</button>
+  </div>
   <button id="sky-btn" class="glass" aria-label="Mùa và thời tiết" aria-expanded="false" aria-controls="sky"><svg><use id="sky-icon" href="#i-sun"/></svg><span id="sky-label">Xuân · Nắng</span></button>
   <section id="sky" class="sheet" inert aria-label="Mùa và thời tiết">
     <div class="line"><strong>Mùa và thời tiết</strong><button data-close aria-label="Đóng thời tiết"><svg><use href="#i-x"/></svg></button></div>
@@ -155,6 +155,7 @@
       <button data-job="cook">Nấu ăn</button><button data-job="sleep">Ngủ dưới cây</button>
       <button data-job="tree">Gõ máy dưới cây</button><button data-job="hall">Gõ máy trong đình</button>
     </div>
+    <button id="return-garden"><svg aria-hidden="true"><use href="#i-focus"/></svg>Ngắm cảnh</button>
     <div class="foot"><span id="tip">Cá koi luôn được thả về hồ.</span><a class="author" href="https://x.com/op7418" target="_blank" rel="noopener noreferrer" aria-label="歸藏 · X">歸藏</a></div>
   </section>
   <div class="decision glass" hidden id="decision"><span id="catch"></span><button id="keep">Giữ cá</button><button id="release">Thả cá</button></div>
@@ -176,14 +177,15 @@
   </svg>
 </div>
 
+  <script src="camera.js?v=lake2"></script>
   <script src="resident.js"></script>
   <script src="wildlife.js"></script>
   <script src="figure.js"></script>
-  <script src="controls.js"></script>
+  <script src="controls.js?v=lake2"></script>
   <script src="music.js"></script>
-  <script src="climate.js"></script>
+  <script src="climate.js?v=lake2"></script>
   <script src="office.js"></script>
-  <script src="boat.js"></script>
+  <script src="boat.js?v=lake2"></script>
   <script>
     (() => {
       let gpu;
@@ -193,8 +195,8 @@
       });
       try{if(new URLSearchParams(location.search).get('lite')!=='1')gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
       if(gpu)document.body.dataset.gpu='yes';
-      const version=location.protocol==='file:'?'':'?v=shore1';
-      (gpu?load('garden.js').then(()=>load('webgl-person.js')):
+      const version=location.protocol==='file:'?'':'?v=lake2';
+      (gpu?load('garden.js').then(()=>load('webgl-person.js'+version)):
         Promise.all([load('shore.js'+version),load('software.js'+version)]).then(()=>load('panorama.js'+version)))
         .catch(()=>{document.getElementById('notice').hidden=false});
     })();
