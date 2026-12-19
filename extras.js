@@ -16,7 +16,7 @@
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   s.reduced=motion.matches;
   motion.addEventListener?.('change',e=>s.reduced=e.matches);
-  for(const id of ['pause-work','signal']){
+  for(const id of ['pause-work','signal','autosave']){
     const box=$(id);box.checked=read(id)===true;
     box.onchange=()=>{write(id,box.checked);s.notifyDone=$('signal').checked}
   }
@@ -63,28 +63,47 @@
     if(b.afloat)return say('Về bến để bắt đầu giờ nghỉ.');
     life.timedBreak();helm()
   };
-  function show(){document.body.classList.remove('clean');$('show-ui').hidden=true}
+  function show(){if(window.lakePerf?.testing)return;document.body.classList.remove('clean');$('show-ui').hidden=true}
   $('clean').onclick=()=>{sys.open(null);document.body.classList.add('clean');$('show-ui').hidden=false};
   $('show-ui').onclick=show;
   document.addEventListener('keydown',e=>{if(e.key==='Escape')show()});
   $('measure').onclick=()=>{sys.open(null);window.lakePerf.start()};
   const lotus=size=>s.lotus=Number.isInteger(size)&&size>=1&&size<=3?{place:[-2.7,3.9],size}:null;
   lotus(read('lotus'));
+  if(s.lotus&&!window.lakePerf?.testing&&!sys.scenic&&s.lotus.size<3){
+    lotus(s.lotus.size+1);write('lotus',s.lotus.size)
+  }
   $('plant').onclick=()=>{
     const n=Math.min(3,(s.lotus?.size||0)+1);lotus(n);
     save('lotus',n,['','Đã trồng sen.','Sen bắt đầu nở.','Sen đã lớn.'][n])
   };
   $('hide-lotus').onclick=()=>{lotus(0);write('lotus',0)};
+  function snapshot(){
+    return {...life.checkpoint(),renderer:renderer(),angle:sys.readAngle?.()}
+  }
+  function saveOnExit(){
+    if(!$('autosave').checked||window.lakePerf?.testing||sys.scenic||!sys.readAngle)return;
+    write('auto-place',snapshot())
+  }
+  window.addEventListener('pagehide',saveOnExit);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveOnExit()});
+  $('last-stop').hidden=!read('auto-place');
   $('bookmark').onclick=()=>{
     if(b.afloat&&(b.phase!=='free'||b.destination))return say('Chờ qua lối ra bến để lưu.');
-    save('place',life.checkpoint(),'Đã lưu chỗ trên máy này.')
+    save('place',snapshot(),'Đã lưu chỗ trên máy này.')
   };
-  $('restore').onclick=()=>{
+  $('restore').onclick=()=>restore('place');
+  $('last-stop').onclick=()=>restore('auto-place');
+  function restore(key){
     if(b.afloat)return say('Về bến trước khi mở chỗ đã lưu.');
-    const v=read('place');
+    const v=read(key);
     if(!life.restore(v))return say('Chưa có chỗ lưu hợp lệ.');
     if(Number.isInteger(v.season)&&v.season>=0&&v.season<4){sys.setSeason?.(v.season);window.lakeSky?.sceneChanged()}
-    if(b.afloat)helm();else{sys.focus(!!v.focus);sys.open(null);sys.paint()}
+    if(b.afloat)helm();else{
+      sys.focus(!!v.focus);
+      if(!s.follow&&renderer()===v.renderer&&valid(v.angle))sys.applyAngle?.(v.angle);
+      sys.open(null);sys.paint()
+    }
   };
   const valid=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)&&a[2]>0;
   $('angle').onclick=()=>{

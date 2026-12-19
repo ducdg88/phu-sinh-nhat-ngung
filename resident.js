@@ -231,7 +231,10 @@
       }
       const docked=s.boat?.step(dt,s);
       if(docked)go(docked);
-      if(s.boat?.tour?.swept>=2*Math.PI)choose(s.breakLeft>0?'work':'auto');
+      if(s.boat?.tour?.swept>=2*Math.PI){
+        if(window.lakePerf?.testing&&s.mode==='boat')s.boat.setTour(true);
+        else choose(s.breakLeft>0?'work':'auto')
+      }
       if(s.boat?.afloat){
         s.age+=dt;
         s.pos=[s.boat.x,seats.boat[1],s.boat.z];

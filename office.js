@@ -1,6 +1,7 @@
 /* Independent work records with a wall-clock timer. Optional read-only status
    feeds are fetched with no cookies, no referrer and no project data attached. */
 (() => {
+  if(window.lakePerf?.testing)return;
   const $=id=>document.getElementById(id),box=$('office'),sys=window.gardenControls;
   const key='island.office.v1';
   const data=()=>{try{const o=JSON.parse(localStorage.getItem(key));if(Array.isArray(o?.items))return o}catch{}return {items:[],active:'',since:0}};
