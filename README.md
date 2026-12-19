@@ -2,6 +2,12 @@
 
 **Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Video và mốc thời gian](videos/README.md)
 
+[**Xem kế hoạch nâng cấp V3**](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html) · [33 đầu việc](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#work) · [12 ý tưởng thử nghiệm](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#newIdeas)
+
+Chọn các ý tưởng để xem ước tính ngày công và xuất danh sách Markdown. Lựa chọn và ghi chú được lưu trên trình duyệt của bạn.
+
+[**Mở bản dùng thử**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=goc) · [Tự chèo thuyền](https://ducdg88.github.io/phu-sinh-nhat-ngung/?boat=1) · [Dạo một vòng](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=thu&tour=1)
+
 **Phù Sinh Nhất Ngung** (浮生一隅) là góc làm việc trên trình duyệt với đồng hồ tính giờ, danh sách việc cần làm và nhạc nền. Mở dự án ở tab mới, giữ khu vườn bên hồ ở tab cũ và trở về khi muốn nghỉ tay.
 
 *Phu Sinh Nhat Ngung is a browser-based 3D virtual workspace with a focus timer, project links, task lists and ambient music in a four-season WebGL garden.*
