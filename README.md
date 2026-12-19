@@ -2,6 +2,10 @@
 
 **Tiếng Việt** · [English](docs/README.en.md) · [Tải bản ngoại tuyến](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/offline.zip) · [Video và mốc thời gian](videos/README.md)
 
+[**Đo tự động khi dạo và xoay đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?tour=1&quality=fast&check=1&run=boat) · [Bảng kiểm 45 mục V3](https://ducdg88.github.io/phu-sinh-nhat-ngung/kiem-tra.html?v=lake6) · [Thử thuyền ưu tiên tốc độ](https://ducdg88.github.io/phu-sinh-nhat-ngung/?tour=1&quality=fast) · [ZIP bản thử](https://github.com/ducdg88/phu-sinh-nhat-ngung/archive/refs/heads/thu-thuyen-offline.zip)
+
+Giữ tab ở phía trước khoảng hai phút. Bản thử lake6 đo riêng 60 giây dạo thuyền và 60 giây xoay cảnh, rồi hiện kết quả trong tab đó. [Mã nguồn và cách chạy kiểm thử](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen#kiểm-tra-và-dựng-lại).
+
 [**Xem kế hoạch nâng cấp V3**](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html) · [33 đầu việc](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#work) · [12 ý tưởng thử nghiệm](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#newIdeas)
 
 Chọn các ý tưởng để xem ước tính ngày công và xuất danh sách Markdown. Lựa chọn và ghi chú được lưu trên trình duyệt của bạn.
