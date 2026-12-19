@@ -12,8 +12,11 @@
     const boat={
       x:pierX,z:pierZ,yaw:berth,speed:0,turn:0,thrust:0,stroke:0,effort:0,
       phase:'pier',channel:0,destination:null,tour:null,clock:0,visit:null,nextVisit:5,
+      orbit:0,orbitGoal:0,looking:false,lookMix:0,load:0,anchored:false,
       camera:0,cx:pierX,cz:pierZ,wide:false,wideMix:0,
       get afloat(){return this.phase!=='pier'},
+      get canAnchor(){return this.phase==='free'&&!this.destination&&hypot(this.x,this.z)>6.45},
+      get paused(){return !!this.tour?.paused},
       setTour(on){
         // A tour may be queued while walking to the boat. Only count the
         // bearing swept in open water, including across the ±π seam.
@@ -21,6 +24,13 @@
       },
       step(dt,s){
         if(dt<=0)return;
+        if(this.phase!=='free'||this.destination)this.looking=false;
+        this.lookMix=approach(this.lookMix,+this.looking,5,dt);
+        this.orbit=approach(this.orbit,this.orbitGoal,9,dt);
+        if(abs(this.orbit-this.orbitGoal)<.0001)this.orbit=this.orbitGoal;
+        if(abs(this.lookMix-Number(this.looking))<.0001)this.lookMix=Number(this.looking);
+        this.load=approach(this.load,s.pose==='boat'?s.rest:0,8,dt);
+        if(this.phase==='pier'){this.orbitGoal=0;this.anchored=false}
         const boarding=this.afloat||(s.job==='boat'&&s.pos[2]>2.5&&s.pos[1]<.5);
         // Open the view after the dolphin passes and come back in for
         // docking. A manual camera choice always wins for the rest of the lap.
@@ -46,7 +56,8 @@
           if(this.phase==='free'){
             let turn=this.turn,thrust=this.thrust;
             const bearing=atan2(x0,z0);
-            if(this.tour){
+            if(this.anchored||this.paused){thrust=0;turn=0}
+            else if(this.tour){
               // Chase a tangent with a radial correction. Slow down to turn
               // if the rower starts a lap facing the opposite direction.
               // Ease back onto the entry radius over the last quarter lap.
@@ -64,7 +75,7 @@
             const x=x0+sin(this.yaw)*this.speed*dt,z=z0+cos(this.yaw)*this.speed*dt;
             const r=hypot(x,z),factor=max(5.96,min(13,r))/r;
             this.x=x*factor;this.z=z*factor;
-            if(this.tour)this.tour.swept+=angle(atan2(this.x,this.z)-bearing);
+            if(this.tour&&!this.paused)this.tour.swept+=angle(atan2(this.x,this.z)-bearing);
           }else if(this.phase==='home'){
             // Follow the shorter arc round the island, then back into the landing.
             const a=atan2(x0,z0),r=hypot(x0,z0),da=angle(gate-a),dr=radius-r;
@@ -93,7 +104,7 @@
           this.effort=approach(this.effort,work,6,dt);
           this.stroke+=dt*(3.4+1.56*this.effort)*this.effort*(this.speed<0?-1:1);
           this.clock+=dt;
-          if(this.clock>=this.nextVisit&&!this.destination){
+          if(this.clock>=this.nextVisit&&!this.destination&&!this.anchored&&!this.paused){
             this.visit={start:this.clock,dir:sin(this.clock)>0?1:-1};
             this.nextVisit=this.clock+30+10*(1+sin(this.clock*3.7));
           }
@@ -118,6 +129,7 @@
   const inputs=new Map(),held=new Set();
   function steer(id,direction){
     // Take over on the first press, even before leaving the pier.
+    life.cancelBreak?.();life.unanchor?.();
     if(boat.tour){boat.setTour(false);paint()}
     inputs.set(id,direction);update();
   }
@@ -143,7 +155,10 @@
     stop();life.choose('auto');open(null);
   };
   document.getElementById('tour').onclick=()=>{
-    stop();boat.setTour(!boat.tour);paint();
+    stop();life.unanchor?.();life.cancelBreak?.();
+    if(boat.paused)boat.tour.paused=false;
+    else boat.setTour(!boat.tour);
+    paint();
   };
   resume.onclick=board;
   const params=new URLSearchParams(location.search);

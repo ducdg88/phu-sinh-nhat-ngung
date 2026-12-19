@@ -27,7 +27,8 @@
   function paint(){
     const b=s.boat,touring=!!b?.tour;
     const percent=touring?Math.max(0,Math.floor(b.tour.swept*50/Math.PI)):0;
-    const id=[touring,percent,s.pos[2]<2.5,s.mode,s.job,s.stage,s.boat?.phase,s.boat?.destination,s.boat?.wide,s.shelter,s.snowing,s.walk,s.rest<.86,s.season,s.leaving,s.pose,s.recline===1,s.quilt===1,s.quilt>.1,s.blocked,s.bag.length,s.kind,s.cooked,s.released].join('-');
+    window.lakeExtras?.paint(s);
+    const id=[touring,b?.paused,b?.anchored,!!s.tea,percent,s.pos[2]<2.5,s.mode,s.job,s.stage,s.boat?.phase,s.boat?.destination,s.boat?.wide,s.shelter,s.snowing,s.walk,s.rest<.86,s.season,s.leaving,s.pose,s.recline===1,s.quilt===1,s.quilt>.1,s.blocked,s.bag.length,s.kind,s.cooked,s.released].join('-');
     if(id===last)return;last=id;
     const {message,count,name,tip}=life.info();
     $('status').textContent=message;
@@ -48,7 +49,7 @@
       $('helm-title').textContent=!b.afloat?(s.pos[2]<2.5?'Ra bến':'Lên thuyền'):
         !ready?'Rời bến':touring?'Dạo quanh đảo':'Chèo thuyền';
       $('tour').setAttribute('aria-pressed',String(touring));
-      $('tour-label').textContent=touring?'Cầm lái':'Dạo một vòng';
+      $('tour-label').textContent=b.paused?'Tiếp tục vòng':touring?'Cầm lái':'Dạo một vòng';
       $('tour-progress').textContent=touring&&ready?percent+'%':'';
       $('helm-tip').textContent=!ready?'Chờ thuyền rời bến':touring?'Chạm mũi tên để cầm lái':'Giữ mũi tên hoặc dùng WASD';
     }
@@ -96,9 +97,10 @@
   // The garden keeps its own camera and season. Activities are optional
   // scene objects. Do not recreate the renderer or reset the orbit to switch.
   const controls=window.gardenControls={life,focus,paint,choose,open,
-    scenic:!startAtPier&&params.get('activities')!=='1'};
+    scenic:!startAtPier&&params.get('activities')!=='1'&&params.get('office')!=='1'&&params.get('guide')!=='1'};
   function setScene(scenic){
     controls.scenic=scenic;
+    if(scenic)window.lakeExtras?.show();
     if(document.body)document.body.dataset.scene=scenic?'garden':'activities';
     if(scenic){
       focus(false);

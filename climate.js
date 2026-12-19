@@ -1,14 +1,23 @@
 (() => {
   const $=id=>document.getElementById(id),sys=window.gardenControls,life=sys.life;
   const canvas=$('climate'),ctx=canvas.getContext('2d'),sky=$('sky');
+  let autoLight=false,minute=-1;
+  function localLight(hour){return hour>=6&&hour<17?'day':hour>=17&&hour<19?'dusk':'lantern'}
+  function matchClock(){
+    if(!autoLight)return;
+    const now=new Date(),stamp=now.getHours()*60+now.getMinutes();
+    if(minute===stamp)return;
+    minute=stamp;const next=localLight(now.getHours());
+    if(light!==next){light=next;update(true)}
+  }
   const names=['Xuân','Hạ','Thu','Đông'];
   let light='day',season=0,mode='sun',weather='',progress=0,years=false,clock=0,rain=0,snow=0,ready=false,previous=-.1;
-  const save=()=>{try{localStorage.setItem('island.weather',JSON.stringify({mode,season,years,light}))}catch{}};
+  const save=()=>{try{localStorage.setItem('island.weather',JSON.stringify({mode,season,years,light,autoLight}))}catch{}};
   try{
     const cached=JSON.parse(localStorage.getItem('island.weather'));
     if(cached&&['auto','sun','rain'].includes(cached.mode)&&names[cached.season]){
       if(['dusk','lantern'].includes(cached.light))light=cached.light;
-      mode=cached.mode;season=cached.season;years=!!cached.years
+      autoLight=!!cached.autoLight;mode=cached.mode;season=cached.season;years=!!cached.years
     }
   }catch{}
   const autumn=window.location&&new URLSearchParams(location.search).get('view')==='thu';
@@ -51,6 +60,7 @@
     if(!sys.scenic)save()
   }
   sky.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{
+    autoLight=false;if($('real-time'))$('real-time').checked=false;
     light=b.dataset.light;update(true)
   });
   sky.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
@@ -61,6 +71,10 @@
     mode=b.dataset.weather;progress=0;update(true)
   });
   $('sky-rotate').onchange=e=>{years=e.target.checked;clock=0;save()};
+  if($('real-time')){
+    $('real-time').checked=autoLight;
+    $('real-time').onchange=e=>{autoLight=e.target.checked;minute=-1;matchClock();update(true)}
+  }
   const particles=Array.from({length:855},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
   const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Screen-space bloom follows each flame through the active 3D camera.
@@ -86,7 +100,7 @@
   function draw(s,actual,dt){
     fresh=false;
     if(!ready||sys.scenic)return;
-    clock+=dt;progress=(progress+dt)%216;
+    matchClock();clock+=dt;progress=(progress+dt)%216;
     if(years&&clock>=216){clock=0;season=(season+1)%4;sys.setSeason(season);update(true)}
     else if(actual!==season){season=actual;clock=0;update(true)}
     update();
@@ -180,7 +194,7 @@
     season=sys.currentSeason();
     update(true)
   }
-  window.lakeSky={draw,glow,sceneChanged,refresh:()=>update(true),ready(){
+  window.lakeSky={draw,glow,sceneChanged,localLight,refresh:()=>update(true),ready(){
     ready=true;sys.setSeason(season);
     if(!sys.scenic)update(true)
   }}

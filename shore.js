@@ -83,7 +83,10 @@
 
   function transform(side,aspect,yaw,pitch,t){
     const scale=min(1,aspect*.64);
-    return {scale,x:aspect*side+.104*sin(yaw*3.6)+.034*sin(t*.38),
+    // Ease the horizontal offset to zero at the rear seam (−π and +π).
+    const rear=max(0,(abs(yaw)-2.6)/(Math.PI-2.6));
+    const seam=1-rear*rear*(3-2*rear);
+    return {scale,x:aspect*side+.104*sin(yaw*3.6)*seam+.034*sin(t*.38),
       y:-1+scale-max(0,pitch-.3)*2.3+.084*sin(yaw*3+side)}
   }
   function wind(data,xy,t){
@@ -153,11 +156,11 @@
     }
   }
 
-  function buffer(aspect,height){
+  function buffer(aspect,height,travel){
     // Keep the original 42% ratio up to a bounded CPU raster size.
-    const scale=min(112,height*.21);
+    const scale=min(travel?89:112,height*.21);
     const p=min(1,aspect*.64);
-    const w=ceil(scale*(1.23*p+.17)),h=ceil(scale*(.55*p+.12));
+    const pad=travel?12:0,w=ceil(scale*(1.23*p+.17))+pad*2,h=ceil(scale*(.55*p+.12))+pad*2;
     const corners=[-1,1].map(()=>{
       const canvas=document.createElement('canvas');
       canvas.width=w;canvas.height=h;
@@ -168,7 +171,7 @@
       const a=i*2.39996,r=.0092*2*scale*Math.sqrt((i+.45)/16);
       return [round(r*cos(a)),round(-r*sin(a))]
     });
-    return {w,h,scale,corners,image,aspect,height,samples,
+    return {w,h,scale,pad,travel,corners,image,aspect,height,samples,
       pixels:new Uint8ClampedArray(w*h*4),depth:new Float32Array(w*h)}
   }
 
@@ -176,7 +179,7 @@
   function soften(buf,side){
     const {w,h,scale,pixels,image,samples,aspect}=buf,out=image.data;
     for(let y=0;y<h;y++){
-      const v=(h-y-.5)/(2*scale),shade=1-.24*(1-smooth((v+.08)/.257));
+      const v=(h-y-.5-buf.pad)/(2*scale),shade=1-.24*(1-smooth((v+.08)/.257));
       for(let x=0;x<w;x++){
         let r=0,g=0,b=0,n=0;
         for(let i=0;i<16;i++){
@@ -188,7 +191,7 @@
         const index=4*(y*w+x);
         out[index+3]=n*255/16;
         if(!n)continue;
-        const u=(side<0?x+.5:w-x-.5)/(2*scale*aspect);
+        const u=((side<0?x+.5:w-x-.5)-buf.pad)/(2*scale*aspect);
         const light=shade*(1.057-.941*((u-.5)**2+(v-.5)**2));
         const grade=1.094*light/n,bias=-.42*.094*255*light;
         r=r*grade+bias+.024*255;g=g*grade+bias+.026*255;b=b*grade+bias+.038*255;
@@ -199,28 +202,39 @@
   }
 
   let trees,buf;
-  function draw(paint,{w,h,dpr,season,time,yaw,pitch,zoom,tracking,near,reduce,from=season,progress=1}){
+  function draw(paint,{w,h,dpr,season,time,yaw,pitch,zoom,tracking,near,reduce,travel=false,from=season,progress=1}){
     const alpha=(1-tracking)*smooth((1/zoom-.55)/.45);
     if(near||alpha<=.01||!w||!h)return;
     const aspect=w/h,height=h*dpr,t=reduce?0:time;
-    if(!buf||buf.aspect!==aspect||buf.height!==height)buf=buffer(aspect,height);
+    if(!buf||buf.aspect!==aspect||buf.height!==height||buf.travel!==travel)buf=buffer(aspect,height,travel);
     trees??=makeTrees();
     const size=h/(2*buf.scale),width=buf.w*size,span=buf.h*size;
     paint.save();
     paint.globalAlpha=alpha;
+    // Move the two tiles at camera rate. Only refresh the local wind mesh
+    // on alternating frames. Pad the outside edges so translated leaves
+    // cannot expose a seam, even while dragging through frame 47 -> 0.
+    const slot=buf.turn||0;
+    buf.turn=1-slot;
     for(const tree of trees){
       const pose=transform(tree.side,aspect,yaw,pitch,t);
       if(pose.y+1-.49*pose.scale<-.025)continue;
       const corner=buf.corners[tree.side<0?0:1];
       const colorChanged=tree.season!==season||tree.progress!==progress||tree.from!==from;
-      if(corner.time!==t||corner.yaw!==yaw||corner.pitch!==pitch||colorChanged){
+      let dx=corner.pose?(pose.x-corner.pose.x)*buf.scale:0;
+      let dy=corner.pose?(corner.pose.y-pose.y)*buf.scale:0;
+      const refresh=!travel?(corner.time!==t||corner.yaw!==yaw||corner.pitch!==pitch):
+        !corner.pose||max(abs(dx),abs(dy))>buf.pad-1||abs(t-corner.time)>.12||
+        ((tree.side<0?0:1)===slot&&abs(t-corner.time)>.048);
+      if(refresh||colorChanged){
         if(colorChanged)shade(tree,season,from,progress);
-        raster(tree,buf,pose,aspect,t);
+        raster(tree,buf,travel?{...pose,x:pose.x-tree.side*buf.pad/buf.scale,y:pose.y+buf.pad/buf.scale}:pose,aspect,t);
+        corner.pose=pose;dx=dy=0;
         soften(buf,tree.side);
         corner.ctx.putImageData(buf.image,0,0);
         corner.time=t;corner.yaw=yaw;corner.pitch=pitch
       }
-      paint.drawImage(corner.canvas,tree.side<0?0:w-width,h-span,width,span)
+      paint.drawImage(corner.canvas,(tree.side<0?0:w-width)+(tree.side*buf.pad+dx)*size,h-span+(buf.pad+dy)*size,width,span)
     }
     paint.restore()
   }

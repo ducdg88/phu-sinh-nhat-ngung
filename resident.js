@@ -87,12 +87,34 @@
       s.walk=+(!!edge||paths[job].at(-1)!==node||s.pose!==job||placement<1);
       s.blocked=false;
     }
+    function cancelBreak(){
+      if(s.breakLeft>0&&s.boat?.tour)s.boat.tour.paused=false;
+      s.breakLeft=0;
+    }
+    function unanchor(){
+      if(!s.boat?.anchored)return;
+      if(s.stage==='catch')decide(false);
+      s.boat.anchored=false;stage('boat');
+    }
+    function anchor(){
+      if(!s.boat?.canAnchor)return false;
+      cancelBreak();s.boat.stop?.();s.boat.setTour(false);
+      s.boat.thrust=s.boat.turn=0;s.boat.anchored=true;stage('settling');
+      return true;
+    }
+    function timedBreak(){
+      if(!s.boat)return;
+      choose('boat');s.boat.stop?.();s.boat.setTour(true);s.breakLeft=180;
+    }
     function choose(mode){
       invitation='';
       if(mode==='cook'&&!s.bag.length){
         invitation='Cần một con cá để nấu. Hãy câu cá trước.';
         return false;
       }
+      cancelBreak();unanchor();
+      s.tea=mode==='tea';if(s.tea)mode='hall';
+      if(mode!=='cook')s.cookingLeft=0;
       if(mode!=='boat')s.boat?.setTour(false);
       s.mode=mode;phase=0;
       if(mode==='work')go('tree');
@@ -186,32 +208,47 @@
       if(next===(forward?1:0)){node=to;edge=null}
       return true
     }
+    function fishing(onboard){
+      if(s.age<(s.stage==='catch'&&s.kind===1?2.3:periods[s.stage]))return;
+      if(s.stage==='bait')stage('cast');
+      else if(s.stage==='cast'){stage('wait');if(!onboard)effect?.('cast')}
+      else if(s.stage==='wait'){s.kind=catches[caught++%catches.length];stage('reel');if(!onboard)effect?.('strike')}
+      else if(s.stage==='reel')stage('catch');
+      else if(s.stage==='catch')decide(true);
+      else{
+        if(s.stage==='release'&&!onboard)effect?.('splash');
+        if(!onboard&&s.mode==='auto')advance();else stage('bait')
+      }
+    }
     function advanceTime(dt){
       s.t+=dt;
+      if(s.taskLight>0)s.taskLight=Math.max(0,s.taskLight-dt);
+      if(s.shelter&&!s.snowing)s.wet=Math.min(1,(s.wet||0)+dt*.46);
+      else s.wet=s.snowing?0:Math.max(0,(s.wet||0)-dt*.064);
+      if(s.breakLeft>0&&s.boat?.tour){
+        s.breakLeft=Math.max(0,s.breakLeft-dt);
+        s.boat.tour.paused=s.boat.tour.swept>5.32&&s.breakLeft>23;
+      }
       const docked=s.boat?.step(dt,s);
       if(docked)go(docked);
-      if(s.boat?.tour?.swept>=2*Math.PI)choose('auto');
+      if(s.boat?.tour?.swept>=2*Math.PI)choose(s.breakLeft>0?'work':'auto');
       if(s.boat?.afloat){
         s.age+=dt;
         s.pos=[s.boat.x,seats.boat[1],s.boat.z];
         s.yaw=s.boat.yaw;
+        if(s.boat.anchored){
+          if(s.stage==='settling'){if(Math.abs(s.boat.speed)<.055)stage('bait')}
+          else fishing(true)
+        }
         return s;
       }
       const cover=s.shelter&&s.job!=='boat'&&(s.pos[0]>-.46||s.pos[2]>1.32)?1:0;
       s.cover=Math.min(1,Math.max(0,s.cover+(cover?1:-1)*dt*2.3));
       if(move(dt))return s;
       s.age+=dt;
-        if(s.job==='fish' && s.age>=(s.stage==='catch'&&s.kind===1?2.3:periods[s.stage])){
-          if(s.stage==='bait')stage('cast');
-          else if(s.stage==='cast'){stage('wait');effect?.('cast')}
-          else if(s.stage==='wait'){s.kind=catches[caught++%catches.length];stage('reel');effect?.('strike')}
-          else if(s.stage==='reel')stage('catch');
-          else if(s.stage==='catch')decide(true);
-          else {
-            if(s.stage==='release')effect?.('splash');
-            if(s.mode==='auto')advance();else stage('bait')
-          }
-        }else if(s.job==='cook'&&s.age>13){
+        if(s.job==='cook'&&s.cookingLeft>0){s.age+=s.cookingLeft;s.cookingLeft=0}
+        if(s.job==='fish')fishing(false);
+        else if(s.job==='cook'&&s.age>13){
           if(s.bag.length){s.bag.shift();s.cooked++}
           if(s.mode==='auto')advance();
           else {s.mode='auto';phase=3;go('sleep')}
@@ -227,6 +264,9 @@
         message=b?.destination?'Về bến':s.walk?'Ra thuyền':b?.phase==='launch'?'Rời bến':
           b?.phase==='pier'?'Lên thuyền':b?.tour?'Dạo quanh đảo':labels.boat;
       }
+      if(s.boat?.anchored)message=stages[s.stage]||'Đang thả neo';
+      if(s.boat?.paused)message='Thả trôi';
+      if(s.tea&&s.pose==='hall')message='Uống trà ngắm hồ';
       if(s.blocked)message='Đang dừng ở lối đi';
       else if(s.leaving)message=s.pose==='sleep'&&s.quilt>.1?'Gấp chăn':'Đứng dậy';
       else if(s.pose&&s.rest<.86)message='Ngồi xuống';
@@ -240,10 +280,51 @@
       if(!!s.shelter===value)return;
       s.shelter=value;
       if(s.mode==='boat')return;
+      if(value&&s.job==='cook'&&s.age>0)s.cookingLeft=s.age;
       if(value){if(s.stage==='catch')decide(false);go('hall')}
       else go(s.mode==='work'?'tree':s.mode==='auto'?cycle[phase]:s.mode)
     }
-    return {s,choose,tick,info,decide,shelter,effects:fn=>effect=fn}
+    function checkpoint(){
+      const b=s.boat;
+      return {v:1,job:b?.phase==='free'&&!b.destination?'boat':s.job==='boat'?'fish':s.job,
+        tea:!!s.tea,bag:[...s.bag],cooked:s.cooked,released:s.released,caught,
+        cook:s.job==='cook'?s.age:s.cookingLeft||0,
+        boat:b&&{x:b.x,z:b.z,yaw:b.yaw,wide:b.wide,orbit:b.orbit},
+        season:s.season,focus:!!s.follow,mode:s.mode}
+    }
+    function restore(v){
+      if(!v||v.v!==1||!Object.hasOwn(seats,v.job)||!Array.isArray(v.bag)||
+         v.bag.some(k=>![0,2,3].includes(k))||![v.cooked,v.released,v.caught].every(n=>Number.isSafeInteger(n)&&n>=0))return false;
+      if(v.job==='cook'&&(!v.bag.length||!Number.isFinite(v.cook)))return false;
+      const b=s.boat,bp=v.boat;
+      if(v.job==='boat'){
+        if(!b||!bp||![bp.x,bp.z,bp.yaw,bp.orbit].every(Number.isFinite))return false;
+        const r=Math.hypot(bp.x,bp.z);if(r<5.959||r>13.001)return false
+      }
+      if(b?.afloat)return false;
+      cancelBreak();
+      const job=v.job;
+      node=paths[job].at(-1);edge=null;progress=0;placement=job==='sleep'?2.44:1;
+      caught=v.caught;invitation='';phase=0;
+      Object.assign(s,{job,pose:job,mode:v.mode==='work'&&['tree','hall'].includes(job)?'work':job,
+        yaw:orientations[job],walk:0,rest:1,gear:false,blocked:false,leaving:false,
+        bag:v.bag.slice(),cooked:v.cooked,released:v.released,tea:job==='hall'&&!!v.tea,
+        cookingLeft:0,cover:0});
+      stage(job==='fish'?'bait':job);settle(job,placement);
+      if(job==='cook')s.age=Math.min(13,Math.max(0,v.cook));
+      if(job==='boat'){
+        b.stop?.();b.setTour(false);
+        Object.assign(b,{phase:'free',channel:1,camera:1,cx:bp.x,cz:bp.z,x:bp.x,z:bp.z,
+          wide:!!bp.wide,wideMix:+!!bp.wide,yaw:bp.yaw,orbit:bp.orbit,orbitGoal:bp.orbit,
+          destination:null,speed:0,thrust:0,turn:0,visit:null,nextVisit:b.clock+5});
+        s.pos=[b.x,seats.boat[1],b.z];s.yaw=b.yaw
+      }else if(s.shelter&&job!=='hall'){
+        if(job==='cook')s.cookingLeft=s.age;
+        go('hall')
+      }
+      return true
+    }
+    return {checkpoint,restore,s,choose,tick,info,decide,shelter,anchor,unanchor,timedBreak,cancelBreak,effects:fn=>effect=fn}
   }
   window.LakeLife={create,clearance,seats,orientations,paths,nodes};
 })();
