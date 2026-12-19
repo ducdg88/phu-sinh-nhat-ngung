@@ -505,12 +505,18 @@
       // Use the same rigid blade as the actor, in the boat's own coordinates.
       const {shaft}=paddlePose(b),root=shaft(1.12),tip=shaft(1.535);
       const y0=.088+human*root[1],y1=.088+human*tip[1];
+      const prev=b.lastBlade;
+      const sx=human*tip[0],sz=human*tip[2];
+      const px=b.x+sx*cos(b.yaw)+sz*sin(b.yaw),pz=b.z-sx*sin(b.yaw)+sz*cos(b.yaw);
+      b.lastBlade={x:px,y:y1,z:pz,t};
       if(y1>=0){b.inWater=false;return}
       const hit=lerp(root,tip,clamp(y0/(y0-y1)));
       const dip=clamp(-y1*14);
       const cx=human*hit[0],cz=human*hit[2];
       if(!b.inWater){
-        b.splash={x:b.x+cx*cos(b.yaw)+cz*sin(b.yaw),z:b.z-cx*sin(b.yaw)+cz*cos(b.yaw),speed:Math.abs(b.speed)};
+        const speed=prev&&t>prev.t&&t-prev.t<.22?
+          hypot(px-prev.x,y1-prev.y,pz-prev.z)/(t-prev.t):abs(b.speed);
+        b.splash={x:b.x+cx*cos(b.yaw)+cz*sin(b.yaw),z:b.z-cx*sin(b.yaw)+cz*cos(b.yaw),speed};
         b.inWater=true
       }
       for(const a of [-1,1]){

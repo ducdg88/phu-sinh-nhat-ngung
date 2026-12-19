@@ -6,7 +6,7 @@ Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
 WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
 bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
 
-Bản thử lake5 · 19/12/2026
+Bản thử lake6 · 19/12/2026
 
 • Mở Dao-mot-vong.html để tự dạo. Chọn Trôi nghỉ để tạm dừng,
   Đi tiếp để giữ phần đường đã đi. Giữ Nhìn bến hoặc kéo ngang trên hồ.
@@ -15,6 +15,7 @@ Bản thử lake5 · 19/12/2026
   khi ra hồ hoặc đo độ mượt trong một phút. Bấm số đo để chạy lại.
 • Chụp ảnh ở từng mùa bằng cùng nút Ảnh 4 mùa. Chờ cảnh ổn định trong
   khoảng 7 giây. Một số trình duyệt chặn xuất ảnh khi mở tệp cục bộ.
+• Bật Nhớ chỗ khi rời trang để có thể mở lại phiên gần nhất.
 • Máy chậm có thể thử bản web ưu tiên tốc độ
   https://ducdg88.github.io/phu-sinh-nhat-ngung/?tour=1&quality=fast
 • Bảng kiểm và giới hạn của bản thử
