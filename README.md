@@ -1,5 +1,9 @@
 # Phù Sinh Nhất Ngung · Văn phòng ảo 3D bên hồ
 
+[**Xem kế hoạch nâng cấp V3**](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html) · [33 đầu việc](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#work) · [12 ý tưởng thử nghiệm](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#newIdeas)
+
+Chọn các ý tưởng để xem ước tính ngày công và xuất danh sách Markdown. Lựa chọn và ghi chú được lưu trên trình duyệt của bạn.
+
 [**Ngắm đảo mùa xuân**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?view=goc) · [**Vào đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?activities=1)
 
 Trang mở ở góc nhìn của khu vườn gốc. Kéo để xoay, cuộn để thu phóng, bấm **1–4** để đổi mùa và **R** để trở về góc ban đầu. Chọn **Hoạt động** ở góc trên bên phải để hiện nhân vật, bến thuyền và các công cụ. Chọn **Ngắm cảnh** trong giỏ để trở về khu vườn ngay trên trang. Khi đó, chuyến thuyền tạm dừng.
