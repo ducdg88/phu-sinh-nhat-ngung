@@ -101,7 +101,7 @@
   const touch=new Map(),rings=[];
   let view=null,asked='',zoom=1,tilt=0,heading=0,season=0,dpr=1,tickTime=0,turn=false,mute=true,pinch=0,initial=1,tap=null;
   const fit=()=>{
-    dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(32e5/(innerWidth*innerHeight)));
+    dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(17e5/(innerWidth*innerHeight)))*(window.lakePerf?.scale||1);
     garden.width=Math.round(innerWidth*dpr);garden.height=Math.round(innerHeight*dpr);
     paint.setTransform(dpr,0,0,dpr,0,0)
   };
@@ -109,12 +109,19 @@
   const {width,smooth,orbit}=window.lakeView;
   const nearby=new Map();
   let azimuth=0,distanceScale=1,elevation=0;
+  let lastDirection=1, retryAt=0;
+  function warm(frame){
+    if(!frame||reduce||frame.near||!window.requestIdleCallback)return;
+    window.requestIdleCallback(deadline=>{
+      if(nearby.get(frame.frame)===frame&&deadline.timeRemaining()>8)window.lakeView.warm?.(frame)
+    })
+  }
   function followValue(a,b,rate,dt){
     return reduce||Math.abs(a-b)<.0001?b:a+(b-a)*(1-Math.exp(-rate*dt))
   }
   const frameStep=window.depthImages?3:1;
   function bearing(b){
-    const direction=Math.atan2(b.cx,b.cz)*24/Math.PI;
+    const direction=(Math.atan2(b.cx,b.cz)+(b.orbit||0)*(1-(b.lookMix||0)))*24/Math.PI;
     return azimuth+b.camera*(mod(direction-azimuth+24)-24)
   }
   function request(){
@@ -130,11 +137,20 @@
     }
     const i=close?(s.pose==='hall'?2:s.pose==='tree'||s.pose==='sleep'?1:0):follow?boatFrame:mod(Math.round(azimuth/frameStep)*frameStep);
     const key=(close?'near':'lake')+'-'+season+'-'+i;
-    if(asked===key)return;
+    if(asked===key||elapsed<retryAt)return;
     asked=key;
     layer(key).then(result=>{
-      if(!result){if(asked===key)asked='';return}
-      if(key!==asked)return;
+      if(!result){
+        if(asked===key){asked='';retryAt=elapsed+1;if(!view)document.getElementById('notice').hidden=false}
+        return
+      }
+      if(key!==asked){
+        // Do not starve the display on slow links during a long drag.
+        if(view||close||result.season!==season)return;
+        view=result;return
+      }
+      const notice=document.getElementById('notice');if(notice)notice.hidden=true;
+      if(view&&!view.near&&!close&&view.frame!==i)lastDirection=Math.sign(mod(i-view.frame+24)-24);
       const sameAngle=view&&result.frame===view.frame&&result.near===view.near;
       source=(!reduce&&sameAngle&&view.season!==result.season)?view:null;
       transitionStart=elapsed;view=result;
@@ -145,10 +161,11 @@
           const index=mod(i+j);
           if(saved&&saved.season===season)nearby.set(index,saved);
           layer('lake-'+season+'-'+index).then(other=>{
-            if(key===asked&&other)nearby.set(index,other)
+            if(other&&view===result&&other.season===season){nearby.set(index,other);if(j*lastDirection>0)warm(other)}
           })
         }
-        nearby.set(i,result)
+        nearby.set(i,result);warm(result);
+        if(follow&&b?.tour&&!reduce)layer('lake-'+season+'-'+mod(i+2*frameStep));
       }
     })
   }
@@ -200,6 +217,7 @@
     tap=null;touch.set(e.pointerId,{x,y});
     turn=false;if(life.s.follow)system.focus(false);
     if(touch.size===2)zoom=initial*distance()/pinch;
+    else if(!system.scenic&&life.s.boat?.camera>.01)return;
     else{
       heading-=(x-a.x)*4.85*24/Math.PI/Math.max(520,innerWidth);tilt+=(y-a.y)/innerHeight;
       garden.classList.add('dragging')
@@ -232,16 +250,20 @@
     }else return;
     e.preventDefault()
   });
+  if(window.lakePerf)window.lakePerf.resize=fit;
   window.addEventListener('resize',fit);
   document.addEventListener('visibilitychange',()=>{tickTime=0;player.sync()});
   function tick(now){
     requestAnimationFrame(tick);
-    if(tickTime&&now-tickTime<31)return;
-    const dt=tickTime?Math.min(.21,(now-tickTime)*.001):.02;tickTime=now;
+    if(document.hidden)return;
+    if(tickTime&&now-tickTime<11)return;
+    const workStart=performance.now();
+    const dt=tickTime?Math.min(.11,(now-tickTime)*.001):.02;tickTime=now;
     elapsed+=dt;
     const s=system.scenic?life.s:life.tick(dt);
     if(!system.scenic)system.paint();
     window.lakeSky?.draw(s,season,dt);
+    if(system.scenic&&window.lakeExtras?.spin&&!touch.size)heading+=dt*.21*24/Math.PI;
     if(turn&&!reduce)heading+=dt*.035*24/Math.PI;
     const rate=turn?1.12:11.2;
     azimuth=followValue(azimuth,heading,rate,dt);
@@ -257,15 +279,20 @@
       if(progress>=1)source=null;
       else frame={...view,id:source.id+'>'+view.id+'@'+progress,source,progress}
     }
-    if(!view.near&&!source&&!reduce){
+    if(!view.near&&!source&&!reduce&&view.season===season){
       const follow=!system.scenic&&s.boat?.camera;
       const angle=follow?bearing(s.boat):azimuth;
       const delta=mod(angle-view.frame+24)-24;
       const neighbour=nearby.get(mod(view.frame+Math.sign(delta)*frameStep));
-      frame=orbit(view,neighbour,delta)
+      // Hold the next loaded angle instead of snapping backwards when
+      // the requested texture is still arriving.
+      frame=neighbour&&Math.abs(delta)>=frameStep?neighbour:orbit(view,neighbour,delta)
     }
     const yaw=frame.frame*Math.PI/24;
     target({paint,s,view:frame,zoom:distanceScale,tilt:elevation,dpr,yaw,reduce,scenic:system.scenic,time:elapsed});
+    window.lakeExtras?.sound(player);
+    if(frame.season===season&&!source)window.lakeExtras?.afterDraw();
+    window.lakePerf?.frame(now,'Canvas',performance.now()-workStart);
     if(!document.body.dataset.ready)document.body.dataset.ready='yes';
     for(let k=rings.length-1;k>=0;k--){
       const {x,y,born}=rings[k],age=(now-born)*.001;
@@ -286,6 +313,8 @@
       ripple(innerWidth/2+(view.near?(release?.041:.245):release?-.057:.015)*H,innerHeight*(.5+tilt)+(y-.5)*H)
     }
   });
+  system.readAngle=()=>[azimuth,elevation,distanceScale];
+  system.applyAngle=([x,y,z])=>{turn=false;heading=azimuth=x;tilt=elevation=y;zoom=distanceScale=z;resize();request()};
   system.setSeason=change;system.currentSeason=()=>season;
   system.onScene=()=>request();
   system.onFocus=on=>{if(on)reset();request()};

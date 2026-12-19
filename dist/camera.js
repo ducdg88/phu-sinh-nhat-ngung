@@ -12,11 +12,17 @@
   // requested angle. A depth test keeps the temple behind the tree.
   const step=Math.PI/24,ca=Math.cos(.304),sa=Math.sin(.304);
   const clouds=new Map();
-  let buffer,disabled=false;
+  let buffer,disabled=false,level=0;
+  function quality(){
+    const next=window.lakePerf?.level||0;
+    if(next!==level){level=next;clouds.clear();buffer=null}
+  }
   function sample(view){
     if(clouds.has(view))return clouds.get(view);
     const {map,image}=view;
-    const w=map.width,h=map.height,f=h/(2*Math.tan(.05*Math.PI));
+    // Bound the CPU cost of moving between views. Retain full source
+    // textures for every settled capture and for the three closeups.
+    const w=Math.min(map.width,[720,660,582,510][level]),h=Math.round(w*map.height/map.width),f=h/(2*Math.tan(.05*Math.PI));
     const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(image,0,0,w,h);
@@ -29,11 +35,17 @@
       disabled=true;return
     }
     const pixels=new Uint32Array(rgba.buffer);
+    const mask=new Uint8Array(w*h);
+    const dx=map.width/w,dy=map.height/h;
+    for(let y=0;y<h;y++){
+      const row=Math.floor((y+.5)*dy)*map.width;
+      for(let x=0;x<w;x++)mask[y*w+x]=map.data[(row+Math.floor((x+.5)*dx))*4]
+    }
     let count=0;
-    for(let i=0;i<w*h;i++)if(map.data[4*i])count++;
+    for(let i=0;i<w*h;i++)if(mask[i])count++;
     const points=new Float32Array(count*3),colors=new Uint32Array(count);
     for(let j=0,i=0;i<w*h;i++){
-      const depth=map.data[4*i];
+      const depth=mask[i];
       if(!depth)continue;
       const z=depth/12-10,k=(39-z)/f;
       const x=(i%w+.5-w/2)*k,y=(h/2-.5-Math.floor(i/w))*k;
@@ -47,7 +59,7 @@
       let run=0;
       for(let x=0;x<w;x++){
         const i=y*w+x;
-        run=map.data[4*i]?7:Math.max(0,run-1);
+        run=mask[i]?7:Math.max(0,run-1);
         if(run&&x>=3)coast[i-3]=1
       }
     }
@@ -76,7 +88,7 @@
         }
       }
     }
-    const data={pixels,points,colors};
+    const data={w,h,pixels,points,colors};
     if(clouds.size>=3)clouds.delete(clouds.keys().next().value);
     clouds.set(view,data);return data
   }
@@ -110,11 +122,12 @@
     const gap=(adjacent.frame-view.frame+72)%48-24;
     const u=delta/gap;
     if(!(u>0&&u<1))return view;
+    quality();
     const id=view.id+'~'+adjacent.id+'@'+delta;
     if(buffer?.last?.id===id)return buffer.last;
     const a=sample(view);if(!a)return view;
     const b=sample(adjacent);if(!b)return view;
-    const {width:w,height:h}=view.map;
+    const {w,h}=a;
     if(!buffer||buffer.w!==w||buffer.h!==h)buffer=makeBuffer(w,h);
     const {first,second,rgb,map,out,ctx,image}=buffer;
     project(a,delta*step,first);
@@ -136,20 +149,43 @@
         }else rgb[i]=mix(a.pixels[i],b.pixels[i],blend)
       }
     }
-    ctx.putImageData(out,0,0);
-    buffer.last={...view,id,image,map,frame:view.frame+delta};
+    // For moving views, bake the feather into the RGBA upload at capture size.
+    // The compositor can then draw straight to the screen, without a pair of
+    // full-viewport destination-in passes and an extra full-screen copy.
+    function upload(edges){
+      if(edges){
+        const ramp=(lo,hi,t)=>Math.min(1,t/lo,(1-t)/(1-hi));
+        if(buffer.edges!==edges){
+          const mask=buffer.mask=new Uint8Array(w*h);
+          for(let y=0;y<h;y++){
+            const v=255*ramp(.155,.881,(y+.5)/h);
+            for(let x=0;x<w;x++)mask[y*w+x]=edges===2?v*ramp(.134,.866,(x+.5)/w):v
+          }
+          buffer.edges=edges
+        }
+        const mask=buffer.mask;
+        for(let i=0;i<mask.length;i++)out.data[4*i+3]=mask[i]
+      }
+      ctx.putImageData(out,0,0)
+    }
+    buffer.last={...view,id,image,map,frame:view.frame+delta,upload};
+    if(!window.softwarePerson)upload(0);
     return buffer.last
   }
   // In wide mode orbit the island, not the moving skiff. Fit the waterline
   // above the helm, using the native lens, aim point and aspect correction.
   function boat(b,w,h){
-    const m=b.wideMix,aspect=w/h,r=Math.hypot(b.cx,b.cz);
+    const look=b.lookMix||0,m=b.wideMix+(1-b.wideMix)*look*.52,aspect=w/h,r=Math.hypot(b.cx,b.cz);
     const bottom=w<=590&&h>440?.165:.337;
     const clearance=r*ca-2.12*sa+(r*sa+2.12*ca)/(2*Math.tan(.05*Math.PI)*bottom);
     const far=Math.max(39*1.5*h/width(w,h),clearance);
     const near=12.6*Math.max(1,1.04/aspect);
-    return {x:b.cx*(1-m),y:(aspect<1?.16:.47)*(1-m)+2.12*m,z:b.cz*(1-m),
+    const mix=look*.78;
+    return {x:b.cx*(1-m)*(1-mix)-1.09*mix,y:(aspect<1?.16:.47)*(1-m)+2.12*m,z:b.cz*(1-m)*(1-mix)+3.42*mix,
       pitch:.34-.036*m,distance:near+(far-near)*m}
   }
-  window.lakeView={width,smooth,orbit,boat}
+  function warm(view){
+    if(!disabled&&view?.map&&!view.near&&!clouds.has(view))sample(view)
+  }
+  window.lakeView={width,smooth,orbit,boat,warm}
 })();

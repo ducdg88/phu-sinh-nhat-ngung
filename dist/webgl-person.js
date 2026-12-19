@@ -9,6 +9,36 @@
     br=!on;
     if(!!cn.enabled!==on&&window.AudioContext)cn.toggle()
   });
+  // Scale the colour, reflection and screen-space passes as a group.
+  // Leave the light's shadow map, CSS viewport and camera projection intact.
+  const perf=window.lakePerf;
+  if(perf&&qi.gl.getDrawingBufferSize){
+    const gl=qi.gl,bind=gl.setRenderTarget.bind(gl),targets=new WeakMap();
+    let width,height,ratio;
+    function resize(){
+      const native=Math.min(devicePixelRatio,2,Math.sqrt(32e5/(innerWidth*innerHeight)));
+      width=Math.round(innerWidth*native);height=Math.round(innerHeight*native);
+      ratio=perf.scale;
+      const w=Math.max(1,Math.round(width*ratio)),h=Math.max(1,Math.round(height*ratio));
+      gl.setSize(w,h,false);mn.resolution.value.set(w,h);
+      qi.refresh()
+    }
+    gl.setRenderTarget=(target,...args)=>{
+      if(target&&target.setSize){
+        let pass=targets.get(target);
+        if(!pass){
+          pass=[1,.82,.65,.42].find(f=>target.width===Math.ceil(width*f)&&target.height===Math.ceil(height*f));
+          if(pass&&target.width!==target.height)targets.set(target,pass)
+        }
+        if(pass&&targets.has(target)){
+          const w=Math.ceil(Math.round(width*ratio)*pass),h=Math.ceil(Math.round(height*ratio)*pass);
+          if(w!==target.width||h!==target.height)target.setSize(w,h)
+        }
+      }
+      return bind(target,...args)
+    };
+    perf.resize=resize;window.addEventListener('resize',resize);resize()
+  }
   const data=window.LakeModel(life.s);
   const geo=new un(),xyz=new Lt(data.vertices,3),rgb=new Lt(data.colors,3);
   xyz.setUsage(35048);rgb.setUsage(35048);
@@ -67,6 +97,32 @@
     }
     return render(scene,cam)
   };
+  controls.readAngle=()=>[$t.yaw,$t.tilt,$t.zoom];
+  controls.applyAngle=([yaw,tilt,zoom])=>{
+    Yi();Object.assign(_t,{yaw,tilt,zoom,focus:0});Object.assign($t,_t);qi.refresh()
+  };
+  // The original tap handler already rejects drags and multi-touch.
+  // Only intercept visible props. A closer tree, rock or roof wins the ray.
+  const originalTap=mp,ray=new Bl();
+  ray.layers.enable(2);
+  mp=(x,y,time)=>{
+    if(!controls.scenic&&!life.s.boat?.afloat&&time<.85){
+      ray.setFromCamera(new Ye(x/innerWidth*2-1,1-y/innerHeight*2),Mr);
+      geo.boundingSphere=null;
+      const hit=ray.intersectObjects([model,vo,xo,Mo,So],true)[0];
+      if(hit?.object===model){
+        const {x:px,y:py,z:pz}=hit.point;
+        const near=(a,b,c,r)=>Math.hypot(px-a,py-b,pz-c)<r;
+        if(pz>4&&py<1)return document.getElementById('sail').onclick();
+        if(near(-1.52,.44,2.91,.34))return controls.choose('cook');
+        if(near(-1.09,.5,3.43,.34))return controls.choose('fish');
+        if(near(-1.08,2.84,-.4,.51)||near(.45,2.72,-1.06,.38)||near(-.39,2.91,-.56,.16))
+          return document.getElementById('work').onclick()
+      }
+    }
+    return originalTap(x,y,time)
+  };
+  let previousSplash;
   const drawGarden=qi.draw,look=N(),eye=N();
   window.gardenControls.setSeason=i=>Ii(i);
   window.gardenControls.currentSeason=()=>Ir;
@@ -91,8 +147,13 @@
   };
   controls.onScene(controls.scenic);
   qi.draw=(target,changed)=>{
+    perf?.frame(performance.now(),'WebGL 2');
     const dt=before<0?.016:Math.min(.11,Ot-before);before=Ot;
-    if(controls.scenic)return drawGarden(target,changed);
+    if(controls.scenic){
+      if(window.lakeExtras?.spin&&!en.size)_t.yaw+=dt*.21;
+      window.lakeExtras?.sound(cn);
+      return drawGarden(target,changed)
+    }
     const s=life.tick(dt);
     window.lakeSky?.draw(s,Ir,dt);
     if(Ot-previous>.030||s.walk||s.boat?.afloat){
@@ -132,7 +193,7 @@
       // Follow an arc when boarding from the far shore. Interpolating two
       // opposite eye positions would take the camera through the island.
       eye.copy(Mr.position).sub(target);
-      const start=Math.atan2(eye.x,eye.z),delta=Math.atan2(b.cx,b.cz)-start;
+      const start=Math.atan2(eye.x,eye.z),delta=Math.atan2(b.cx,b.cz)+(b.orbit||0)*(1-(b.lookMix||0))-start;
       const az=start+a*Math.atan2(Math.sin(delta),Math.cos(delta));
       const pitch=(1-a)*Math.atan2(eye.y,Math.hypot(eye.x,eye.z))+a*shot.pitch;
       const distance=(1-a)*eye.length()+a*shot.distance;
@@ -142,7 +203,15 @@
       Mr.lookAt(target);
       mn.bank.value=mn.bank.value*(1-a)+a*b.wideMix;
     }
-    drawGarden(target,changed||blend>.001&&blend<.997||!!b?.camera);
+    // Parked and drifting boats do not need to force a full mirror pass.
+    const moving=b?.camera&&(b.camera<.999||Math.abs(b.speed)>.005||
+      Math.abs(b.wideMix-Number(b.wide))>.002||Math.abs((b.lookMix||0)-Number(!!b.looking))>.001||Math.abs((b.orbit||0)-(b.orbitGoal||0))>.001);
+    if(b?.splash&&b.splash!==previousSplash){
+      previousSplash=b.splash;fp(b.splash.x,b.splash.z,.21)
+    }
+    window.lakeExtras?.sound(cn);
+    drawGarden(target,changed||blend>.001&&blend<.997||!!moving);
+    window.lakeExtras?.afterDraw();
     if(lights)window.lakeSky?.glow(lights,p=>{
       lamp.set(...p);
       const depth=-lamp.applyMatrix4(Mr.matrixWorldInverse).z;

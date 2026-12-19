@@ -1,0 +1,680 @@
+{
+ "version": "lake5",
+ "date": "19/12/2026",
+ "items": [
+  [
+   "01.1",
+   "Chốt bộ cảnh chuẩn",
+   "Chạy trang mẫu và bản dùng thử trên cùng máy WebGL 2. Khớp mùa xuân, độ phân giải, tỷ lệ điểm ảnh và mức thu phóng trình duyệt.",
+   "verify",
+   [
+    "garden"
+   ],
+   "Cần chạy hai trang trên cùng GPU. Bài tự động hiện dùng giao diện GPU mô phỏng."
+  ],
+  [
+   "01.2",
+   "Chốt bộ cảnh chuẩn",
+   "Chụp chính diện, trái 45°, phải 45° và mặt sau ở 1920 × 1080, 1363 × 936 và 390 × 844. Đối chiếu đỉnh mái, thân cây, hai đầu thang đá và mép bờ nhìn thấy.",
+   "verify",
+   [
+    "garden"
+   ],
+   "Đã đối chiếu số liệu máy ảnh ở 5 cỡ màn hình. Chưa có 12 cặp ảnh so từng mốc."
+  ],
+  [
+   "01.3",
+   "Chốt bộ cảnh chuẩn",
+   "Quay 3 thao tác ở cùng nhịp trên cả hai trang. Đứng yên 10 giây, xoay một vòng, rồi đổi mùa. Tách chuyển động của nước và lá khi đo mốc cứng.",
+   "verify",
+   [
+    "garden"
+   ],
+   "Chưa có video ghép hai trang khi dừng, xoay và đổi mùa."
+  ],
+  [
+   "02.1",
+   "Khớp camera và chiều sâu",
+   "Dùng một bộ thông số camera cho cả hai chế độ vẽ. Ghi lại điểm nhìn, khoảng cách, độ nghiêng, góc ngang, trường nhìn và tỷ lệ màn hình ở mỗi khung.",
+   "partial",
+   [
+    "garden",
+    "boat"
+   ],
+   "Dùng chung công thức góc nhìn và khoảng cách. Còn thiếu bản ghi đầy đủ theo khung."
+  ],
+  [
+   "02.2",
+   "Khớp camera và chiều sâu",
+   "Chiếu lại bờ đá, bến và cây theo độ sâu khi tiến gần hoặc lùi xa. Kiểm tra cả vật bị che, đường viền và khoảng trống giữa hai góc chụp.",
+   "partial",
+   [
+    "garden",
+    "shore"
+   ],
+   "Có phép chiếu độ sâu, kiểm tra góc 47 sang 0. Cần soi đường viền và vật khuất khi xoay nhanh."
+  ],
+  [
+   "02.3",
+   "Khớp camera và chiều sâu",
+   "Chạy lại phép đo ở bến, cửa lạch và bốn phía đảo cho cả góc gần và rộng. Thử xoay qua điểm nối cuối vòng, bấm R và đổi hướng giữa chừng.",
+   "pass",
+   [
+    "garden",
+    "boat",
+    "helm"
+   ],
+   "Đã thử 4 phía, bến, cửa lạch, đổi góc, phím R và điểm nối cuối vòng bằng mô phỏng."
+  ],
+  [
+   "03.1",
+   "Gắn nhân vật và thuyền vào cảnh",
+   "Kiểm tra khi mở Hoạt động và quay lại Ngắm cảnh. Giữ nguyên góc máy khi đứng yên. Kiểm tra chân cột, sàn gỗ, ghế dưới cây và chỗ nối bậc đá từ cả hai bên.",
+   "verify",
+   [
+    "garden",
+    "helm"
+   ],
+   "Góc nhìn giữ nguyên khi mở và đóng hoạt động. Cần kiểm tra hình học sàn và cột trong hình thực."
+  ],
+  [
+   "03.2",
+   "Gắn nhân vật và thuyền vào cảnh",
+   "Quay chậm đường đi từ gốc cây, qua 13 bậc, xuống bến và ngồi vào thuyền. Kiểm tra chân chạm sàn, tay giữ mái chèo, vật thể trước che đúng vật thể sau.",
+   "verify",
+   [
+    "motion",
+    "boat"
+   ],
+   "Đường đi và khoảng hở qua bậc đã qua kiểm tra. Cần xem chậm vị trí tay, chân và vật bị che."
+  ],
+  [
+   "03.3",
+   "Gắn nhân vật và thuyền vào cảnh",
+   "Đồng bộ mái chèo với điểm tiếp xúc mặt nước, hướng sóng và bóng thuyền. Kiểm tra dừng, lùi, rẽ gấp, cầm lái giữa chuyến và cập bến.",
+   "verify",
+   [
+    "boat",
+    "helm",
+    "live"
+   ],
+   "Lùi, đổi lái, cập bến và tiếp xúc mái chèo đã có. Cần xem bóng và sóng ở hai hướng."
+  ],
+  [
+   "04.1",
+   "Đồng bộ gió, nước và ánh sáng",
+   "So hai tán cây ở góc dưới trong 10 giây. Kiểm tra hướng gió, độ mờ, thị sai khi kéo và mức che khuất theo độ gần của camera.",
+   "verify",
+   [
+    "shore"
+   ],
+   "Hai tán chuyển động theo gió. Đã thử thị sai và khoảng cách, còn cần so độ mờ với ảnh gốc."
+  ],
+  [
+   "04.2",
+   "Đồng bộ gió, nước và ánh sáng",
+   "So xuân, hạ, thu, đông dưới nắng. Đối chiếu riêng bóng phản chiếu ở khung dọc, cạnh lá, chân đình, độ sáng của gỗ và màu da khi bật Hoạt động.",
+   "verify",
+   [
+    "garden",
+    "shore"
+   ],
+   "Đã thử chuyển mùa. Còn phải xem phản chiếu, màu gỗ và da ở khung dọc."
+  ],
+  [
+   "04.3",
+   "Đồng bộ gió, nước và ánh sáng",
+   "Đổi mùa trong lúc xoay, sau đó thử mưa, tuyết, hoàng hôn và hoa đăng. Kiểm tra chế độ giảm chuyển động và cảnh khi quay lại từ tab khác.",
+   "verify",
+   [
+    "boat",
+    "music",
+    "shore"
+   ],
+   "Có mưa, tuyết, ánh chiều, đèn và giảm chuyển động. Cần quay cả lúc chuyển tab."
+  ],
+  [
+   "05.1",
+   "Đo hiệu năng của bản thử đầu",
+   "Ghi tên máy, trình duyệt và chế độ vẽ. Sau khi tải xong, đo 60 giây mỗi lượt, lặp 3 lần khi xoay đảo và chèo. Tách thời gian tải ban đầu khỏi độ mượt.",
+   "verify",
+   [
+    "live"
+   ],
+   "Có đo khoảng khung thực trong 60 giây. Cần lặp 3 lượt trên thiết bị đích cho từng thao tác."
+  ],
+  [
+   "05.2",
+   "Đo hiệu năng của bản thử đầu",
+   "Nếu chậm, đo riêng khâu giải mã ảnh, xử lý độ sâu và dựng sóng. Giảm độ phân giải tạm khi kéo nếu cần. Kiểm tra lại mốc hình học sau tối ưu.",
+   "partial",
+   [
+    "garden",
+    "live"
+   ],
+   "Đã đo phép chiếu và phần vẽ, thích ứng độ phân giải. Chưa tách giải mã theo mạng của người chơi."
+  ],
+  [
+   "05.3",
+   "Đo hiệu năng của bản thử đầu",
+   "Chạy 7 bộ kiểm thử, giải nén bản mới, ngắt mạng và thử lại từ đầu. Ghi mã phiên bản dùng để khôi phục trước khi cập nhật các nhánh thử.",
+   "verify",
+   [
+    "check",
+    "live"
+   ],
+   "Đã giải nén và đọc lại 106 tệp, đối chiếu 19 bản đồ và 85 ảnh. Cần mở thử khi tắt mạng trên thiết bị đích."
+  ],
+  [
+   "06.1",
+   "Giữ cảnh khi ẩn giao diện",
+   "Thêm nút Ẩn bảng trong Hoạt động. Chạm lại hoặc nhấn Esc để hiện điều khiển. Giữ nhân vật, thuyền, bến, mưa và ánh đèn tiếp tục chạy. Vẫn có thể chọn Ngắm cảnh để về cảnh gốc.",
+   "pass",
+   [
+    "live",
+    "helm"
+   ],
+   "Ẩn bảng giữ thời gian mô phỏng chạy. Phím Esc và nút Hiện bảng khôi phục điều khiển."
+  ],
+  [
+   "06.2",
+   "Giữ cảnh khi ẩn giao diện",
+   "Thử chạm bàn để làm việc, bếp để nấu, thuyền để ra bến. Dùng vị trí vật thể trong cảnh, bỏ qua thao tác kéo và vật bị che. Giữ đường vào bằng giỏ cho màn hình nhỏ và bản nhẹ.",
+   "verify",
+   [
+    "garden"
+   ],
+   "Đã bắt chạm bằng tia qua vật thể 3D. Cần thử điểm chạm bị che và thao tác kéo trên WebGL 2."
+  ],
+  [
+   "06.3",
+   "Giữ cảnh khi ẩn giao diện",
+   "Kiểm tra chạm mặt nước, trồng hoa, đổi mùa bằng cây cổ thụ, mọc lại vườn và bay quanh đình. Một lần chạm chỉ kích hoạt một hành động. Khi chọn Ngắm cảnh giữa chuyến, ghi lại vị trí để mở lại đúng chỗ.",
+   "verify",
+   [
+    "garden",
+    "helm"
+   ],
+   "Đã thử giữ chuyến dạo khi về Ngắm cảnh. Cần thử các tương tác gốc trên WebGL 2."
+  ],
+  [
+   "07.1",
+   "Nghỉ tay rồi về đúng việc",
+   "Giữ dự án, đầu việc, liên kết chính, YouTube Studio và công cụ riêng. Khi quay lại, mở đúng dự án và đầu việc đã chọn. Trên máy tính của nhân vật chỉ hiện mức hoàn thành, không đưa tên dự án hay đường dẫn vào cảnh.",
+   "partial",
+   [
+    "live"
+   ],
+   "Khôi phục dự án, đồng hồ và việc đã đánh dấu. Chưa lưu vị trí cuộn đến từng đầu việc."
+  ],
+  [
+   "07.2",
+   "Nghỉ tay rồi về đúng việc",
+   "Thêm lựa chọn “Nghỉ và dừng giờ” trước khi ra hồ, cùng tùy chọn “Giữ giờ chạy” cho công việc nền. Cho biết đồng hồ nào đang chạy. Nếu đã dừng giờ, chỉ tính giờ lại sau lệnh Tiếp tục khi về bàn. Giữ nguyên chức năng Nghỉ tay hiện có.",
+   "pass",
+   [
+    "live"
+   ],
+   "Đã thử cả giữ giờ và dừng khi ra hồ. Đồng hồ đã dừng chỉ chạy lại theo lệnh."
+  ],
+  [
+   "07.3",
+   "Nghỉ tay rồi về đúng việc",
+   "Phân biệt tiến độ danh sách việc với số liệu đọc từ nguồn JSON qua HTTPS. Hiện lần cập nhật gần nhất, đánh dấu dữ liệu cũ khi mất mạng và giữ công việc cục bộ. Thử nguồn báo 42%, mất kết nối rồi khôi phục. Liên kết công cụ chỉ mở ứng dụng.",
+   "pass",
+   [
+    "live"
+   ],
+   "Dùng nguồn HTTPS mô phỏng 42%, mất kết nối rồi 100%. Giữ giá trị cũ và danh sách việc riêng."
+  ],
+  [
+   "08.1",
+   "Câu cá, nấu ăn và trú mưa",
+   "Cho nhân vật khép máy, đứng dậy và đi qua đủ 13 bậc trước khi cầm cần. Kiểm tra mồi, động tác quăng, phao, kéo cá, giữ hoặc thả. Cá koi luôn về hồ. Giỏ trống thì gợi ý câu trước khi nấu.",
+   "verify",
+   [
+    "motion",
+    "music",
+    "live"
+   ],
+   "Có đường đi, quăng cần, giữ cá, thả koi và cảnh báo hết cá. Cần soi động tác khép máy."
+  ],
+  [
+   "08.2",
+   "Câu cá, nấu ăn và trú mưa",
+   "Lưu thời gian nấu đã qua khi mưa đến. Tắt bếp, che phản và đi vào đình. Trời tạnh, quay về đúng bếp, tiếp tục phần còn lại và trừ một con cá khi bữa ăn hoàn tất. Nếu chọn việc khác giữa chừng, hủy hẹn quay lại bếp.",
+   "pass",
+   [
+    "live"
+   ],
+   "Đã ngắt bếp sau 5 giây, trú mưa, nấu tiếp, trừ đúng một cá và thử đổi việc giữa chừng."
+  ],
+  [
+   "08.3",
+   "Câu cá, nấu ăn và trú mưa",
+   "Thử chế độ Tự do và lệnh thủ công. Mùa đông, nhân vật nằm xuống rồi đắp chăn, gấp chăn trước khi đứng lên. Khi đang chèo gặp mưa tuyết, giữ quyền lái đến khi cập bến rồi mới đi trú.",
+   "pass",
+   [
+    "boat",
+    "motion",
+    "music"
+   ],
+   "Đã thử ngủ, gấp chăn, rời thuyền và trú mưa sau khi cập bến."
+  ],
+  [
+   "09.1",
+   "Chèo giữa một hồ có sự sống",
+   "Xác định vị trí lưỡi chèo cắt mặt nước sau khi chuyển sang tọa độ của hồ. Dùng vị trí và vận tốc tại đó để tạo sóng, bọt và tiếng nước. Tách sóng do thân thuyền trôi khỏi gợn do mái chèo quạt.",
+   "partial",
+   [
+    "boat"
+   ],
+   "Lưỡi chèo và sóng dùng chung điểm chạm. Âm lấy vận tốc thuyền, chưa dùng vận tốc riêng của đầu chèo."
+  ],
+  [
+   "09.2",
+   "Chèo giữa một hồ có sự sống",
+   "Cho phép dừng chèo để thuyền trôi chậm. Khi tiếp tục dạo, giữ phần vòng đã đi và góc người dùng chọn. Khi cầm lái, trao quyền ngay cho WASD, phím mũi tên hoặc hai nút chạm. Giữ lựa chọn bắt đầu vòng mới từ vị trí hiện tại.",
+   "pass",
+   [
+    "helm",
+    "live",
+    "boat"
+   ],
+   "Dừng giữ tiến độ và góc nhìn. Phím, hai nút cảm ứng và bắt đầu lại giữa hồ đã qua mô phỏng."
+  ],
+  [
+   "09.3",
+   "Chèo giữa một hồ có sự sống",
+   "Thử cho đàn cá gần thuyền tản ra rồi tụ lại, chim gần bến bay khi người đến, rùa di chuyển chậm sát bờ. Cho cá heo bơi qua vùng nước trống, lặn và để lại bọt. Giãn nhịp xuất hiện để tránh mọi loài cùng phản ứng.",
+   "partial",
+   [
+    "boat",
+    "music"
+   ],
+   "Có cá tản, rùa, chim và cá heo. Chim chưa phản ứng riêng theo khoảng cách đến người."
+  ],
+  [
+   "10.1",
+   "Nghe được khoảng cách đến hồ",
+   "Giữ mặc định im lặng, mức nhạc lần đầu 15%, phím P cho nhạc và M cho tiếng vườn. Nhớ mức người dùng chỉnh. Thử chuyển bài, phát lặp, ngắt mạng và chuyển sang Khúc bên hồ khi người dùng đã bật nhạc.",
+   "pass",
+   [
+    "music"
+   ],
+   "Mức đầu 15%, phát lặp, đổi bài và dự phòng đã qua kiểm tra bằng trình phát mô phỏng."
+  ],
+  [
+   "10.2",
+   "Nghe được khoảng cách đến hồ",
+   "Gắn tiếng chân vào bậc đá hoặc sàn gỗ, tiếng nước vào điểm chèo, tiếng mưa vào mức che của mái đình. Chỉ đổi âm lượng môi trường khi camera di chuyển. Giữ mức nhạc do người dùng chọn.",
+   "verify",
+   [
+    "music",
+    "live"
+   ],
+   "Tiếng bước chân, mưa và mái chèo dùng kênh môi trường. Cần nghe tại mái đình và trên hồ."
+  ],
+  [
+   "10.3",
+   "Nghe được khoảng cách đến hồ",
+   "Khi trời chuyển từ nắng sang mưa, đồng bộ ánh sáng và âm thanh ở bếp, dưới mái và trên thuyền. Khi hoàng hôn chuyển sang hoa đăng, kiểm tra bóng đèn trên nước và độ sáng da người. Thử chuyển tab và mở lại bảng nhạc trên điện thoại.",
+   "verify",
+   [
+    "music",
+    "boat"
+   ],
+   "Cần nghe và xem chuyển ánh sáng, thời tiết, đổi tab trên điện thoại."
+  ],
+  [
+   "11.1",
+   "Đóng gói một ngày bên hồ",
+   "Cung cấp lối mở thẳng đến góc xuân, văn phòng, tự chèo và dạo tự động. Thêm hướng dẫn ngắn có thể bỏ qua để người dùng thử hành trình từ bàn ra hồ. Dữ liệu minh họa tách khỏi dự án thật.",
+   "partial",
+   [
+    "check",
+    "live"
+   ],
+   "Có 4 lối mở và gợi ý ngắn. Chưa có hành trình minh họa tương tác từng bước."
+  ],
+  [
+   "11.2",
+   "Đóng gói một ngày bên hồ",
+   "Chạy lại 15 mục đợt 1 trên bản tích hợp. Bổ sung ca tự động cho ẩn bảng, hai lựa chọn đồng hồ, nấu gián đoạn và tiếp tục vòng chèo. Thử bàn phím, cảm ứng hai ngón, xoay màn hình, giảm chuyển động và máy không hỗ trợ WebGL 2.",
+   "verify",
+   [
+    "live",
+    "helm",
+    "shore"
+   ],
+   "Kiểm thử sự kiện và 5 kích thước đã chạy. Còn thử xoay thiết bị và chạm hai ngón trên máy thật."
+  ],
+  [
+   "11.3",
+   "Đóng gói một ngày bên hồ",
+   "Ghi cùng mã phiên bản nguồn cho bản web và ZIP, công bố rõ khác biệt góc nhìn, nguồn nhạc và lưu cục bộ. Lưu đoạn quay trọn hành trình, 12 cặp ảnh, kết quả kiểm thử và cách trở về bản ổn định trước khi phát hành.",
+   "partial",
+   [
+    "check"
+   ],
+   "Web và bản giải nén cùng lake5, có mã quay lui. Chưa đủ ảnh so sánh và video trọn hành trình."
+  ],
+  [
+   "T01",
+   "Một luồng gió đi qua hồ",
+   "Dùng chuyển động sẵn có ở hai tán cây góc dưới làm mốc. Khi gió đi qua, vài lá ở bờ gần rung trước, một cánh hoa từ cây trên đảo chạm nước, trôi theo gợn rồi tách sang bên khi thuyền lướt qua.",
+   "partial",
+   [
+    "shore"
+   ],
+   "Có lá và cánh hoa trôi, chưa đồng bộ thành một đợt gió liên tục ở cả hai bờ."
+  ],
+  [
+   "T02",
+   "Thuyền có trọng lượng khi rời bến",
+   "Lúc chờ, thuyền nhấp nhô trong tầm dây buộc. Khi nhân vật đặt chân xuống, mạn gần bến chìm nhẹ rồi cân lại. Tay tháo dây, mái chèo khua nước, thuyền mới rời bờ.",
+   "partial",
+   [
+    "boat"
+   ],
+   "Thuyền nhún, nghiêng và chùng dây. Chưa dựng bàn tay tháo dây."
+  ],
+  [
+   "T03",
+   "Ngoái nhìn mái đình để tìm bến",
+   "Khi đang tự chèo, giữ nút “Nhìn về bến” để camera xoay nhẹ về cầu gỗ. Thả tay để trở lại góc trước. Khi bến khuất sau đảo, dùng mái đình làm mốc. Người chơi vẫn giữ hướng lái.",
+   "pass",
+   [
+    "live",
+    "boat"
+   ],
+   "Giữ Nhìn bến để đổi hướng ngắm, thả để trả lại góc trước. Đã thử trên vòng dạo."
+  ],
+  [
+   "T04",
+   "Mái hiên còn nhỏ giọt sau mưa",
+   "Khi mưa tạnh, tiếng mưa ngoài hồ thưa dần. Nước còn đọng ở mái, vài giọt rơi xuống đúng bên hiên. Ván bến ngoài trời khô dần, gỗ dưới mái vẫn giữ màu cũ.",
+   "partial",
+   [
+    "music"
+   ],
+   "Có giọt hiên và gỗ khô dần. Chưa có tiếng giọt đơn sau mưa."
+  ],
+  [
+   "T05",
+   "Ngồi uống trà trong đình",
+   "Chạm chén trà để nhân vật rời bàn, đến hiên và ngồi nhìn xuống mặt hồ. Có thể giữ góc nhìn tĩnh qua khung cột. Hơi trà bay nhẹ và người dùng tự quyết định lúc rời ghế.",
+   "partial",
+   [
+    "live"
+   ],
+   "Có lệnh uống trà và tạo hình chén. Chưa có thao tác chạm riêng vào chén."
+  ],
+  [
+   "T06",
+   "Ánh chiều theo giờ của người dùng",
+   "Thêm tùy chọn theo giờ trên thiết bị cho chế độ Hoạt động. Chuyển dần giữa ban ngày, hoàng hôn và hoa đăng. Cho phép giữ nguyên giờ yêu thích. Góc xuân mở đầu vẫn theo trang mẫu.",
+   "verify",
+   [
+    "music"
+   ],
+   "Có tùy chọn giờ trên máy và chuyển ánh sáng thủ công. Cần so khi đổi múi giờ."
+  ],
+  [
+   "T07",
+   "Thả neo, câu cá trên thuyền",
+   "Chọn chỗ nước êm ngoài luồng ra vào bến. Thuyền chậm dần, nhân vật cất mái chèo rồi thả câu. Phao trôi trong tầm dây, đàn cá tránh thuyền trước khi quay lại. Dùng cùng giỏ cá trên bờ.",
+   "pass",
+   [
+    "live",
+    "boat"
+   ],
+   "Đã kiểm tra chặn neo trong lạch, dừng hẳn, câu cá, giữ, thả koi và cầm lái lại."
+  ],
+  [
+   "T08",
+   "Một lần nghỉ vừa đủ 3 phút",
+   "Chọn “Nghỉ 3 phút” để đi từ bàn xuống bến, dạo một vòng, dành thời gian còn lại ngắm hồ rồi về bàn. Ước tính lại quãng về khi vị trí thay đổi. Cầm lái thủ công sẽ hủy tự về và chỉ giữ lời nhắc.",
+   "partial",
+   [
+    "live"
+   ],
+   "Từ bàn về bàn mất khoảng 3 phút trong mô phỏng. Chưa tính lại thời gian về nếu thay lộ trình."
+  ],
+  [
+   "T09",
+   "Một ngọn đèn báo việc vừa xong",
+   "Khi dự án đang theo dõi chuyển từ chưa xong sang hoàn tất, đèn nhỏ cạnh bàn sáng dịu một lần. Có thể chạm đèn để xem việc vừa xong. Chỉ dùng khi người dùng bật, không đổi màu cả đảo.",
+   "verify",
+   [
+    "live"
+   ],
+   "Đèn sáng một lần sau khi hoàn thành. Cần thử chạm đèn trực tiếp trên WebGL."
+  ],
+  [
+   "T10",
+   "Quay lại đúng nơi đã dừng",
+   "Lưu trên thiết bị góc nhìn, mùa, vị trí an toàn gần nhất, giỏ cá và việc còn dở. Khi mở lại, có thể chọn Tiếp tục hoặc Về góc xuân. Nếu đang chuyển từ bến lên thuyền, phục hồi ở tư thế ổn định gần nhất.",
+   "partial",
+   [
+    "live"
+   ],
+   "Có lưu chỗ và góc theo yêu cầu, kiểm tra dữ liệu lỗi. Chưa tự lưu mọi lần rời trang."
+  ],
+  [
+   "T11",
+   "Một khóm sen lớn lên qua nhiều lần ghé",
+   "Chọn một chỗ nước nông để chăm sen. Mầm, lá và nụ thay đổi qua các lần ghé, theo mùa của hồ. Giới hạn trong một cụm nhỏ để giữ khoảng nước trống. Có thể ẩn hoặc trồng lại riêng khóm sen.",
+   "partial",
+   [
+    "live"
+   ],
+   "Có chăm, lưu và ẩn sen tại vị trí cố định. Chưa tự tăng trưởng giữa các lần ghé."
+  ],
+  [
+   "T12",
+   "Bưu thiếp bốn mùa cùng một góc",
+   "Lưu một góc máy yêu thích. Khi đổi mùa, có thể chụp lại đúng khung đó để ghép bộ bốn ảnh. Ẩn bảng, đồng hồ, tên dự án và thông báo trong lúc chụp. Chỉ lưu về máy khi người dùng chọn.",
+   "verify",
+   [
+    "live"
+   ],
+   "Đã thử lưu góc. Cần kiểm tra tải ảnh ghép đủ bốn mùa trên trình duyệt, nhất là khi mở tệp cục bộ."
+  ]
+ ],
+ "before": [
+  {
+   "kind": "rotate",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 16.59,
+     "p95": 22.29
+    },
+    {
+     "phase": "draw",
+     "median": 120,
+     "p95": 135.72
+    },
+    {
+     "phase": "all",
+     "median": 136.97,
+     "p95": 159.99
+    }
+   ]
+  },
+  {
+   "kind": "boat",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 19.16,
+     "p95": 23.58
+    },
+    {
+     "phase": "draw",
+     "median": 107.28,
+     "p95": 123.06
+    },
+    {
+     "phase": "all",
+     "median": 125.75,
+     "p95": 146
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 16.99,
+     "p95": 23.73
+    },
+    {
+     "phase": "draw",
+     "median": 127.47,
+     "p95": 142.06
+    },
+    {
+     "phase": "all",
+     "median": 144.51,
+     "p95": 161.95
+    }
+   ]
+  }
+ ],
+ "after": [
+  {
+   "kind": "rotate",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 6.67,
+     "p95": 12.58
+    },
+    {
+     "phase": "draw",
+     "median": 17.57,
+     "p95": 21.2
+    },
+    {
+     "phase": "all",
+     "median": 24.42,
+     "p95": 33.78
+    }
+   ]
+  },
+  {
+   "kind": "boat",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 6.72,
+     "p95": 11.43
+    },
+    {
+     "phase": "draw",
+     "median": 30.69,
+     "p95": 37.66
+    },
+    {
+     "phase": "all",
+     "median": 38.41,
+     "p95": 52.86
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 6.97,
+     "p95": 11.13
+    },
+    {
+     "phase": "draw",
+     "median": 31.23,
+     "p95": 37.12
+    },
+    {
+     "phase": "all",
+     "median": 38.65,
+     "p95": 47.38
+    }
+   ]
+  }
+ ],
+ "fast": [
+  {
+   "kind": "rotate",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 4.6,
+     "p95": 7.44
+    },
+    {
+     "phase": "draw",
+     "median": 15.31,
+     "p95": 17.85
+    },
+    {
+     "phase": "all",
+     "median": 20.24,
+     "p95": 25.94
+    }
+   ]
+  },
+  {
+   "kind": "boat",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 4.34,
+     "p95": 7.26
+    },
+    {
+     "phase": "draw",
+     "median": 19.09,
+     "p95": 24.02
+    },
+    {
+     "phase": "all",
+     "median": 23.32,
+     "p95": 30.97
+    }
+   ]
+  },
+  {
+   "kind": "wide",
+   "N": 72,
+   "ms": [
+    {
+     "phase": "orbit",
+     "median": 4.52,
+     "p95": 7.37
+    },
+    {
+     "phase": "draw",
+     "median": 23.2,
+     "p95": 29.1
+    },
+    {
+     "phase": "all",
+     "median": 28.07,
+     "p95": 36.01
+    }
+   ]
+  }
+ ]
+}

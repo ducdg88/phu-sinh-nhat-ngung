@@ -80,7 +80,7 @@
     .author {z-index:1}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
-  <link rel="stylesheet" href="ui.css?v=lake2">
+  <link rel="stylesheet" href="ui.css?v=lake5">
 </head>
 <body data-scene="garden">
   <noscript>
@@ -108,6 +108,7 @@
     <div class="choices sky-modes"><button data-weather="auto">Tự nhiên</button><button data-weather="sun">Nắng</button><button data-weather="rain" id="precip">Mưa</button></div>
     <div class="choices sky-modes" aria-label="Ánh sáng" role="group"><button data-light="day">Ban ngày</button><button data-light="dusk">Hoàng hôn</button><button data-light="lantern">Hoa đăng</button></div>
     <label class="switch"><input type="checkbox" id="sky-rotate"> Tự chuyển bốn mùa</label>
+    <label class="switch"><input type="checkbox" id="real-time"> Ánh sáng theo giờ máy</label>
     <span id="weather-tip" class="foot"></span>
   </section>
   <div class="bar">
@@ -144,6 +145,11 @@
     <button id="tour" aria-pressed="false">
       <svg aria-hidden="true"><use href="#i-boat"/></svg><span id="tour-label">Dạo một vòng</span><span id="tour-progress"></span>
     </button>
+    <div class="helm-extra">
+      <button id="drift" hidden>Trôi nghỉ</button>
+      <button id="look-back" title="Giữ để nhìn về bến">Nhìn bến</button>
+      <button id="anchor">Thả neo</button>
+    </div>
     <small id="helm-tip">Chờ thuyền rời bến</small>
   </section>
   <section id="activities" class="sheet" inert aria-label="Hoạt động">
@@ -154,6 +160,21 @@
       <button data-job="auto">Tự do</button><button data-job="fish">Câu cá</button>
       <button data-job="cook">Nấu ăn</button><button data-job="sleep">Ngủ dưới cây</button>
       <button data-job="tree">Gõ máy dưới cây</button><button data-job="hall">Gõ máy trong đình</button>
+    </div>
+    <div class="choices">
+      <button id="tea">Uống trà trong đình</button><button id="break">Nghỉ 3 phút</button>
+      <button id="clean">Ẩn bảng</button><button id="more" aria-expanded="false" aria-controls="more-body">Tiện ích ▾</button>
+    </div>
+    <div id="more-body" hidden>
+      <label class="switch"><input type="checkbox" id="pause-work"> Dừng giờ khi ra hồ</label>
+      <label class="switch"><input type="checkbox" id="signal"> Đèn báo hoàn tất</label>
+      <div class="choices">
+        <button id="bookmark">Lưu chỗ</button><button id="restore">Tiếp tục chỗ cũ</button>
+        <button id="plant">Chăm sen</button><button id="hide-lotus">Ẩn sen</button>
+        <button id="angle">Lưu góc</button><button id="recall">Gọi lại góc</button>
+        <button id="postcard">Ảnh 4 mùa</button><button id="measure">Đo độ mượt</button>
+      </div>
+      <small id="extra-tip">Chỗ lưu và ghi chú chỉ có trên máy này.</small>
     </div>
     <button id="return-garden"><svg aria-hidden="true"><use href="#i-focus"/></svg>Ngắm cảnh</button>
     <div class="foot"><span id="tip">Cá koi luôn được thả về hồ.</span><a class="author" href="https://x.com/op7418" target="_blank" rel="noopener noreferrer" aria-label="歸藏 · X">歸藏</a></div>
@@ -177,15 +198,20 @@
   </svg>
 </div>
 
-  <script src="camera.js?v=lake2"></script>
-  <script src="resident.js"></script>
-  <script src="wildlife.js"></script>
-  <script src="figure.js"></script>
-  <script src="controls.js?v=lake2"></script>
-  <script src="music.js"></script>
-  <script src="climate.js?v=lake2"></script>
-  <script src="office.js"></script>
-  <script src="boat.js?v=lake2"></script>
+  <button id="show-ui" hidden>Hiện bảng</button>
+  <output id="message" role="status" hidden></output>
+  <button id="performance" type="button" title="Bấm để đo lại 60 giây" hidden></button>
+  <script src="perf.js?v=lake5"></script>
+  <script src="camera.js?v=lake5"></script>
+  <script src="resident.js?v=lake5"></script>
+  <script src="wildlife.js?v=lake5"></script>
+  <script src="figure.js?v=lake5"></script>
+  <script src="controls.js?v=lake5"></script>
+  <script src="music.js?v=lake5"></script>
+  <script src="climate.js?v=lake5"></script>
+  <script src="office.js?v=lake5"></script>
+  <script src="boat.js?v=lake5"></script>
+  <script src="extras.js?v=lake5"></script>
   <script>
     (() => {
       let gpu;
@@ -195,7 +221,7 @@
       });
       try{if(new URLSearchParams(location.search).get('lite')!=='1')gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
       if(gpu)document.body.dataset.gpu='yes';
-      const version=location.protocol==='file:'?'':'?v=lake2';
+      const version=location.protocol==='file:'?'':'?v=lake5';
       (gpu?load('garden.js').then(()=>load('webgl-person.js'+version)):
         Promise.all([load('shore.js'+version),load('software.js'+version)]).then(()=>load('panorama.js'+version)))
         .catch(()=>{document.getElementById('notice').hidden=false});

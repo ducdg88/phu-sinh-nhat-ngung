@@ -5,26 +5,48 @@
   const projected=new Float32Array(160000*3);
   const canvas=()=>document.createElement('canvas');
   const surface=canvas(),bg=surface.getContext('2d');
-  const layers=new Map();
-  const closeups=[[.215,.255,8.7,-.87,.714,3.41],[-.245,.325,6.55,-1.11,2.72,-.52],[1.182,.213,6.11,.27,2.82,-1.06]];
-  function layer(id){
-    if(layers.has(id))return layers.get(id);
-    const [name,season,frame]=id.split('-'),key=name+frame;
-    const image=new Image(),mask=new Image(),water=new Image(),bank=new Image();
-    bank.src='views/bank-'+season+'.webp';
-    water.src='views/water-'+season+'.webp';
-    image.src='views/'+id+'.webp';
-    mask.src=window.depthImages?.[key]||'depth/'+key+'.png';
-    const promise=Promise.all([image.decode(),mask.decode(),water.decode(),bank.decode()]).then(()=>{
-      const c=canvas();c.width=mask.width;c.height=mask.height;
-      const g=c.getContext('2d');g.drawImage(mask,0,0);
-      const map=g.getImageData(0,0,c.width,c.height);
-      return {id,image,map,water,bank,season:+season,near:name==='near',frame:+frame};
-    }).catch(()=>{layers.delete(id);return null});
-    if(layers.size>=10)layers.delete(layers.keys().next().value);
-    layers.set(id,promise);return promise
+  // Only the view and its depth vary by angle. Decode season textures once.
+  const layers=new Map(),shared=new Map(),masks=new Map();
+  function remember(cache,id,limit,make){
+    if(cache.has(id)){
+      const hit=cache.get(id);cache.delete(id);cache.set(id,hit);return hit
+    }
+    if(cache.size>=limit)cache.delete(cache.keys().next().value);
+    const result=make().catch(error=>{
+      if(cache.get(id)===result)cache.delete(id);
+      throw error
+    });
+    cache.set(id,result);return result
   }
-  const banks=new Map();
+  async function picture(url){
+    const img=new Image();img.decoding='async';img.src=url;await img.decode();return img
+  }
+  function layer(id){
+    return remember(layers,id,7,async()=>{
+      const [name,season,frame]=id.split('-'),key=name+frame;
+      const [image,map,[water,bank]]=await Promise.all([
+        picture('views/'+id+'.webp'),
+        remember(masks,key,8,async()=>{
+          const mask=await picture(window.depthImages?.[key]||'depth/'+key+'.png');
+          const c=canvas();c.width=mask.width;c.height=mask.height;
+          const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(mask,0,0);
+          return g.getImageData(0,0,c.width,c.height)
+        }),
+        remember(shared,season,2,()=>Promise.all(['water','bank'].map(k=>picture('views/'+k+'-'+season+'.webp'))))
+      ]);
+      return {id,image,map,water,bank,season:+season,near:name==='near',frame:+frame};
+    }).catch(()=>null)
+  }
+  const banks=new Map(),lakes=new Map();
+  function waterTexture(layer,w,h){
+    const key=[layer.season,w,h].join('/');
+    if(lakes.has(key))return lakes.get(key);
+    const c=canvas();c.width=w;c.height=h;
+    const scale=max(w/layer.water.width,h/layer.water.height),wb=layer.water.width*scale,hb=layer.water.height*scale;
+    c.getContext('2d').drawImage(layer.water,(w-wb)/2,(h-hb)/2,wb,hb);
+    if(lakes.size>=2)lakes.delete(lakes.keys().next().value);
+    lakes.set(key,c);return c
+  }
   function prepareBank(view,w,h){
     const key=[view.season,w,h].join('/');
     if(banks.has(key))return banks.get(key);
@@ -49,10 +71,10 @@
     if(banks.size>=2)banks.delete(banks.keys().next().value);
     banks.set(key,shore);return shore
   }
-  let last='',rippleRows=[],camera;
+  let last='',camera;
   function prepare(view,w,h,zoom,tilt,dpr,b){
     const tracking=!view.near&&b?.camera||0;
-    const key=[view.id,w,h,zoom,tilt,dpr,tracking,tracking&&b.cx,tracking&&b.cz,tracking&&b.wideMix].join('/');
+    const key=[view.id,w,h,zoom,tilt,dpr,tracking,tracking&&b.cx,tracking&&b.cz,tracking&&b.wideMix,tracking&&b.lookMix].join('/');
     if(last===key)return camera;
     last=key;
     const {map,near,frame,source,progress}=view;
@@ -73,12 +95,18 @@
       centerY+=((shot.y-oy)*cos(angle)-range*sin(angle))*px*tracking;
     }
     const top=centerY-height/2,left=centerX-width/2;
-    const size=min(1.75,dpr);
+    const size=min(dpr,Math.sqrt((tracking||view.id.includes('~')?62e4:17e5)/(w*h)));
+    const direct=!!view.upload&&!source;
+    let edges=0;
+    if(direct){
+      edges=left>0||left+width<w?2:top>0||top+height<h?1:0;
+      view.upload(edges)
+    }else{
     if(surface.width!==round(w*size)||surface.height!==round(h*size)){
       surface.width=round(w*size);surface.height=round(h*size)
     }else bg.clearRect(0,0,w,h);
     bg.setTransform(size,0,0,size,0,0);
-    bg.imageSmoothingQuality='medium';
+    bg.imageSmoothingQuality='low';
     if(source){
       bg.drawImage(source.image,left,top,width,height);
       bg.globalAlpha=progress
@@ -108,15 +136,15 @@
           bg.globalAlpha=(1-tracking)*alpha;
           bg.drawImage(prepareBank(layer,w,h),0,0,w,h);
         }
-        const scale=max(w/layer.water.width,h/layer.water.height),wb=layer.water.width*scale,hb=layer.water.height*scale;
         bg.globalAlpha=alpha===1?1:alpha*tracking;
         if(!layer.bank||w<=h)bg.globalAlpha=alpha;
-        bg.drawImage(layer.water,(w-wb)/2,(h-hb)/2,wb,hb);
+        bg.drawImage(waterTexture(layer,w,h),0,0,w,h);
         bg.globalAlpha=1
       }
       fillWater(view,source?progress:1);
       if(source)fillWater(source,1);
       bg.globalCompositeOperation='source-over';
+    }
     }
     const dx=map.width/width,dy=map.height/height;
     const lookup=(x,y)=>{
@@ -124,31 +152,35 @@
       if(k<0||k>=map.height||j<0||j>=map.width)return 0;
       return map.data[(k*map.width+j)*4]
     };
-    rippleRows=[];
-    const stride=max(4,round(h/165));
-    for(let y=0;y<h;y+=stride){
-      let run=-1;
-      for(let x=0;x<w+12;x+=12){
-        const lake=x<w && !(lookup(x,y)||lookup(x+6,y)||lookup(x+11,y+stride));
-        if(lake&&run<0)run=x;
-        if(!lake&&run>=0){
-          if(x-run>24)rippleRows.push([run,y,min(x,w)-run,stride]);
-          run=-1
-        }
-      }
-    }
-    camera={dx,dy,near,centerX,centerY,focal,width,height,distance,ox,oy,oz,ca:cos(angle),sa:sin(angle),q:sin(az),c:cos(az),map,lookup,size};
+    camera={direct,edges,tracking,view,left,top,dx,dy,near,centerX,centerY,focal,width,height,distance,ox,oy,oz,ca:cos(angle),sa:sin(angle),q:sin(az),c:cos(az),map,lookup,size};
     return camera
   }
   function flow(paint,w,h,cam,t){
-    paint.drawImage(surface,0,0,w,h);
-    const r=cam.size;
-    for(const [x,y,len,step] of rippleRows){
-      const a=y/h;const power=.34+1.4*a;
-      const u=power*(sin(y*.237-t*1.79)+.47*sin(y*.054+t*.865)+.32*sin(y*.743+t*3.62));
-      const v=power*(.52*cos(y*.163+t*1.74)+.75*sin(y*.56+t));
-      paint.drawImage(surface,(x+u)*r,(y+v)*r,len*r,step*r,x,y,len,step)
+    if(cam.direct){
+      const {view,tracking,edges,left,top,width,height}=cam;
+      if(edges){
+        const bank=view.bank&&w>h&&tracking<1;
+        if(!bank||tracking>0)paint.drawImage(waterTexture(view,w,h),0,0,w,h);
+        if(bank){
+          paint.globalAlpha=1-tracking;
+          paint.drawImage(prepareBank(view,w,h),0,0,w,h);
+          paint.globalAlpha=1
+        }
+      }
+      paint.drawImage(view.image,left,top,width,height)
+    }else paint.drawImage(surface,0,0,w,h);
+    // One background blit. Draw small specular ripples in water only,
+    // avoiding hundreds of full-surface drawImage reads every frame.
+    paint.fillStyle='rgb(240,249,224)';
+    for(let i=0;i<96;i++){
+      const y=h*((.618*Math.floor(i/3))%1)+i%3*3+sin(t+i);
+      const x=w*((.37283*Math.floor(i/3))%1)+8*sin(i+t*.73);
+      const len=6+11*(1+sin(t*1.35+i*3.63));
+      if(cam.lookup(x,y)||cam.lookup(x+len*.5,y)||cam.lookup(x+len,y))continue;
+      paint.globalAlpha=(.022+.022*sin(i+t*1.72))*(.35+y/h);
+      paint.fillRect(x,y,len,.82)
     }
+    paint.globalAlpha=1;
     for(let i=0;i<345;i++){
       const x=(i*199.61+12*sin(t*.26+i)+t*3.1)%w,y=h*((i*.61833)%1)+.98*cos(t*2.42+i);
       if(cam.lookup(x,y))continue;
@@ -185,9 +217,18 @@
       from:view.source?.season,progress:view.progress,
       yaw:Math.atan2(sin(yaw),cos(yaw)),pitch:.304+1.62*tilt*(1-(boat?.camera||0)),
       zoom:zoom+(1-zoom)*(boat?.camera||0),
-      tracking:boat?.camera?boat.camera*(1-boat.wideMix):0,near:view.near,reduce});
+      travel:true,tracking:boat?.camera?boat.camera*(1-boat.wideMix):0,near:view.near,reduce});
     if(scenic){foreground();return}
-    const {vertices:v,colors,parts,lights}=window.LakeModel(s,true);
+    // Cull whole swimmers before tessellating them, particularly at the
+    // close boat lens. Include their tails, wake and dive in the margin.
+    const visible=(x,y,z,r)=>{
+      const u=(x-ox)*q+(z-oz)*c,dist=distance-ca*u-sa*(y-oy);
+      if(dist<r)return true;
+      const k=focal/dist,px=centerX+((x-ox)*c-(z-oz)*q)*k,py=centerY-((y-oy)*ca-u*sa)*k;
+      const pad=k*r*1.35+4;
+      return px>=-pad&&px<=w+pad&&py>=-pad&&py<=h+pad
+    };
+    const {vertices:v,colors,parts,lights}=window.LakeModel(s,true,visible);
     if(lights)window.lakeSky?.glow(lights,([x,y,z])=>{
       const u=(x-ox)*q+(z-oz)*c,z0=ca*u+sa*(y-oy);
       if(distance-z0<.35)return;
@@ -219,7 +260,9 @@
       west=max(0,floor(west)-1);north=max(0,floor(north)-1);
       const bw=min(w,ceil(east)+1)-west,bh=min(h,ceil(south)+1)-north;
       if(bw<=0||bh<=0)return;
-      const ss=min(mirror?.85:tag==='land'?1:pool?1.4:1.9,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
+      // Match offscreen depth/colour buffers to the actual render scale.
+      const detail=window.lakePerf?.scale||1;
+      const ss=detail*min(mirror?.64:tag==='land'?1:pool?1.04:tag==='boat'?1.21:boat?.afloat?1.08:1.65,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
       const W=ceil(bw*ss),H=ceil(bh*ss);
       const {tmp,ctx,imgData,depth,lut}=rasterBuffer(W,H);
       const dest=imgData.data;
@@ -256,16 +299,20 @@
           dest[p]=r;dest[p+1]=g;dest[p+2]=bl;dest[p+3]=255;
         }
       }
+      if(mirror){
+        // Displace rows in our own pixel buffer before uploading once.
+        for(let row=0;row<H;row++){
+          const shift=round(ss*(2.3*sin(row*.44+s.t*3.1)+1.8*cos(row*.28+s.t*1.8)));
+          if(!shift||abs(shift)>=W)continue;
+          const left=4*row*pitch,right=left+4*W;
+          if(shift>0){dest.copyWithin(left+4*shift,left,right-4*shift);dest.fill(0,left,left+4*shift)}
+          else{dest.copyWithin(left,left-4*shift,right);dest.fill(0,right+4*shift,right)}
+        }
+      }
       ctx.putImageData(imgData,0,0,0,0,W,H);
       if(pool)paint.globalAlpha=.566+.103*sin(s.t*1.11+start);
-      if(mirror){
-        paint.globalAlpha=.31;
-        for(let row=0;row<H;row+=2){
-          const shift=2.3*sin(row*.44+s.t*3.1)+1.8*cos(row*.28+s.t*1.8);
-          const strip=min(2,H-row);
-          paint.drawImage(tmp,0,row,W,strip,west+shift,north+row/ss,W/ss,strip/ss)
-        }
-      }else paint.drawImage(tmp,0,0,W,H,west,north,W/ss,H/ss);
+      if(mirror)paint.globalAlpha=.31;
+      paint.drawImage(tmp,0,0,W,H,west,north,W/ss,H/ss);
       paint.globalAlpha=1
     }
   };

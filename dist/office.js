@@ -26,10 +26,20 @@
     library.active='';library.since=0
   }
   const tally=p=>p.tasks.filter(t=>t.done).length;
+  let lastProject='',lastFraction=null;
+  window.lakeOffice={
+    pause(){stop();persist();clock()},
+    get active(){return !!library.active}
+  };
   function clock(){
     const item=library.items.find(p=>p.id===library.active);
     const report=item&&saved.get(item.id);
     sys.life.s.officeProgress=!item?null:report?.progress!==undefined?report.progress/100:item.tasks.length?tally(item)/item.tasks.length:null;
+    const fraction=sys.life.s.officeProgress;
+    if(item&&lastProject===item.id&&lastFraction!==null&&lastFraction<1&&fraction===1&&
+        sys.life.s.notifyDone&&!report?.error)sys.life.s.taskLight=9;
+    lastProject=item?.id||'';
+    if(!report?.error)lastFraction=fraction;
     if(item){
       $('work').querySelector('span').textContent=duration(item);
       $('work').title='Đang tính giờ cho '+item.name;
@@ -49,6 +59,7 @@
     let msg='Đang lấy trạng thái…';
     if(row){
       msg=row.error?'Chưa đọc được nguồn. Kiểm tra đường dẫn và quyền CORS.':e(row.status);
+      if(row.error&&row.progress!==undefined)msg+=' · Lần cuối '+row.progress+'% lúc '+new Date(row.lastOK).toLocaleTimeString('vi-VN');
       if(!row.error&&row.progress!==undefined)msg+=' · '+row.progress+'%';
       if(!row.error)msg+='<small>Đã đọc lúc '+new Date(row.at).toLocaleTimeString('vi-VN')+'</small>'
     }
@@ -66,15 +77,19 @@
       const {status,progress}=await res.json();
       if(typeof status!=='string'||!status.trim())throw Error();
       snapshot={status:status.substring(0,140),progress:typeof progress==='number'&&progress>=0&&progress<=100?progress:undefined}
-    }catch{snapshot={error:true}}
+    }catch{
+      const prior=saved.get(p.id);
+      snapshot={error:true,progress:prior?.progress,lastOK:prior?.lastOK||prior?.at}
+    }
     finally{clearTimeout(timer);inflight.delete(p.id)}
     if(!library.items.some(q=>q.id===p.id&&q.feed===url))return;
-    saved.set(p.id,{...snapshot,at:Date.now()});
+    saved.set(p.id,{...snapshot,at:Date.now()});clock();
     box.querySelectorAll('[data-feed]').forEach(node=>{if(node.dataset.feed===p.id)node.innerHTML=live(p)})
   }
   function refresh(){if(!document.hidden)library.items.forEach(p=>pull(p))}
   function render(){
     const p=current();
+    if(p&&route==='detail')try{localStorage.setItem('island.lastProject',p.id)}catch{}
     if(!p&&route!=='edit')route='home';
     const t=route==='home'?'Công việc':route==='edit'?(p?'Sửa dự án':'Thêm dự án'):p.name;
     const title='<div class="line"><strong>'+e(t)+'</strong><button data-action="close" aria-label="Đóng công việc"><svg><use href="#i-x"/></svg></button></div>';
@@ -158,5 +173,9 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();refresh()}});
   if(library.active&&library.items.some(p=>p.id===library.active)){sys.life.choose('work');sys.paint()}
   setInterval(clock,1000);setInterval(refresh,60000);
+  try{
+    const id=localStorage.getItem('island.lastProject');
+    if(library.items.some(p=>p.id===id)){selected=id;route='detail'}
+  }catch{}
   window.renderOffice=render;clock();refresh()
 })();

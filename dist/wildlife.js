@@ -58,15 +58,21 @@ window.lakeWildlife=({group,scale,ball,tube,chain,tri,point,mark})=>{
     [2,4,9.45,6.36,.105,.202,.431],[3,3,8.14,5.22,.112,2.77,.472],
     [1,4,9.87,6.27,.114,-2.25,.386],[4,1,8.98,5.82,-.048,.47,.939],[4,1,7.89,4.73,.039,3.13,.795]
   ];
-  function water(s,soft){
+  function water(s,soft,visible){
     const t=s.t;
     for(const [kind,count,rx,rz,speed,start,size] of schools){
       if(!soft&&kind===0)continue;
       for(let k=0;k<count;k++){
         const n=k+start*7,phase=t*speed+start+k*.141+.023*sin(.91*t+n);
         const dr=.37*sin(n*3.9+t*.57)+.22*sin(phase*3+n)+k*.03;
-        const x=(rx+dr)*sin(phase),z=(rz+dr)*cos(phase);
+        let x=(rx+dr)*sin(phase),z=(rz+dr)*cos(phase);
+        if(s.boat?.afloat&&kind!==4){
+          const dx=x-s.boat.x,dz=z-s.boat.z,r=Math.hypot(dx,dz);
+          const push=1.14*smooth(1-r/2.55)/Math.max(.3,r);
+          x+=dx*push;z+=dz*push
+        }
         const y=kind===4?-.181+.009*sin(t+n):-.216+.067*sin(n+t*.7);
+        if(visible&&!visible(x,y,z,size*1.4))continue;
         const dir=atan2(rx*cos(phase)*speed,-rz*sin(phase)*speed)+.124*sin(n+t*.88);
         group([x,y,z],dir,.031*cos(t+n),.113*sin(t*.77+n),()=>{
           scale(size*(1-.135*sin(n*3)),()=>kind===4?turtle(t+n):carp(kind,t+n,k))

@@ -8,7 +8,7 @@
   const clamp=t=>min(1,max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
   const ink=0x152433, hair=0x221e21,blue=0x243f50,jade=0x276760,light=0xe8e1c7,gold=0xd9ad62,red=0x893625,skin=0xe8ae88,wood=0x794c33;
   const vertices=new Float32Array(160000*3),colors=new Float32Array(vertices.length);
-  let length=0;
+  let length=0,detail=1;
   const identity=(x,y,z)=>[x,y,z];let point=identity;
   function scale(r,body){
     const outer=point;
@@ -69,6 +69,7 @@
     }
   }
   function lathe(rows,col,n=14,pleat=0,glow=1){
+    if(detail<1)n=max(5,Math.round(n*detail));
     let A;
     for(const [y,rx,rz,z=0,x=0,tint=col] of rows){
       const B=[];
@@ -82,6 +83,7 @@
   }
   function ball([x,y,z],rx,ry,rz,col,n=9,l=5,glow=1){
     let A;
+    if(detail<1){n=max(4,Math.round(n*detail));l=max(2,Math.round(l*detail))}
     for(let k=0;k<=l;k++){
       const phi=PI*(k/l-.5),d=cos(phi),B=[];
       for(let j=0;j<n;j++){const a=j*turn/n;B.push(point(x+rx*cos(a)*d,y+ry*sin(phi),z+rz*sin(a)*d))}
@@ -89,6 +91,7 @@
     }
   }
   function tube(p,q,r,col,end=r,n=7){
+    if(detail<1)n=max(4,Math.round(n*detail));
     const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],d=hypot(x,y,z);if(d<.00001)return;
     let U=hypot(x,z)>.00001?[z,0,-x]:[1,0,0];
     const f=hypot(...U);U=U.map(v=>v/f);
@@ -117,7 +120,9 @@
       box([x,.116,3.03],.09,.133,1.96,0x5e3926)
     }
     for(let j=0;j<14;j++){
-      box([-1.07,.203,2.087+.147*j],1.451+.027*sin(j*24),.066,.142,[0x8c6848,0x846046,0x997858,0x885f42][j%4]);
+      const tone=[0x8c6848,0x846046,0x997858,0x885f42][j%4],k=1-.24*(s.wet||0);
+      const stain=(Math.round((tone>>16)*k)<<16)|(Math.round(((tone>>8)&255)*k)<<8)|Math.round((tone&255)*k);
+      box([-1.07,.203,2.087+.147*j],1.451+.027*sin(j*24),.066,.142,stain);
       for(let s of [-1,1])ball([-1.07+.612*s,.237,2.087+.147*j],.014,.005,.014,ink,5,2)
     }
     // Separate seats at the pier and the stone hearth.
@@ -495,17 +500,87 @@
         tube(foam(0),foam(.57),.003+f*.009,0xb7d5c7,.001,4)
       }
     }
-    if(f>.08){
-      const r=(b.stroke/turn%1+1)%1;
+    if(f<=.08||b.anchored)b.inWater=false;
+    if(f>.08&&!b.anchored){
+      // Use the same rigid blade as the actor, in the boat's own coordinates.
+      const {shaft}=paddlePose(b),root=shaft(1.12),tip=shaft(1.535);
+      const y0=.088+human*root[1],y1=.088+human*tip[1];
+      if(y1>=0){b.inWater=false;return}
+      const hit=lerp(root,tip,clamp(y0/(y0-y1)));
+      const dip=clamp(-y1*14);
+      const cx=human*hit[0],cz=human*hit[2];
+      if(!b.inWater){
+        b.splash={x:b.x+cx*cos(b.yaw)+cz*sin(b.yaw),z:b.z-cx*sin(b.yaw)+cz*cos(b.yaw),speed:Math.abs(b.speed)};
+        b.inWater=true
+      }
       for(const a of [-1,1]){
-        const at=k=>[-.58+a*(.031+.215*r)*sin(k),.014,.26-r*.93+.155*r*cos(k)];
-        chain([at(.2),at(.9),at(1.9),at(2.7)],.012*(1-r)*f,0xdcf2ea,4)
+        const at=k=>[cx+a*(.041+.102*dip)*sin(k),.014,cz+.136*dip*cos(k)];
+        chain([at(.2),at(.9),at(1.9),at(2.7)],.012*dip*f,0xdcf2ea,4)
       }
     }
   }
-  function model(s,soft=false){
+  // Reuse only rigid geometry. Fire, blankets, winter steam and the
+  // actor must keep advancing even when the camera is stationary.
+  const fixed=new Map();
+  function rigid(key,build){
+    if(key===null){build();return}
+    key+=detail;
+    let mesh=fixed.get(key);
+    if(mesh){
+      vertices.set(mesh.v,length);colors.set(mesh.c,length);length+=mesh.v.length;return
+    }
+    const offset=length;
+    build();
+    fixed.set(key,{v:vertices.slice(offset,length),c:colors.slice(offset,length)})
+  }
+  function gardenDetails(s){
+    const t=s.t;
+    if(s.wet>0){
+      for(let j=0;j<4;j++){
+        const drop=(t*1.35+j*.291)%1;
+        const x=-.33+j*.41,y=3.65-drop*drop*1.47;
+        tube([x,y,.18],[x,y+.065*s.wet,.18],.008*s.wet,0xc9ecee,.005,4)
+      }
+    }
+    if(s.taskLight>0){
+      const lift=.025*sin(t*2);
+      tube([-.39,2.34,-.56],[-.39,2.93,-.56],.013,wood);
+      ball([-.39,2.91+lift,-.56],.104,.136,.104,0xffaa38,10,6,1.6);
+      tube([-.39,3.02+lift,-.56],[-.39,3.052+lift,-.56],.062,gold)
+    }
+    if(s.lotus){
+      const [x,z]=s.lotus.place;
+      for(let i=0;i<s.lotus.size+2;i++){
+        const a=i*2.4;
+        ball([x+.27*cos(a),.023+.006*sin(t+a),z+.23*sin(a)],.189,.016,.161,i%2?0x568854:0x437451,9,2);
+      }
+      const open=s.season!==3&&s.lotus.size>1;
+      tube([x,0,z],[x,.215,z],.014,0x476635);
+      for(let i=0;i<7;i++){
+        const a=i*turn/7,r=open?.084:.034;
+        ball([x+cos(a)*r,.22,z+sin(a)*r],.051,open?.051:.093,.051,0xffb6bd,7,4)
+      }
+      if(open)ball([x,.254,z],.047,.029,.047,0xffda75)
+    }
+    if(!s.shelter&&!s.reduced&&s.season!==3){
+      for(let i=0;i<5;i++){
+        const age=(t*.115+.197*i)%1,fly=min(1,age/.56);
+        let x=-1.3-2.74*fly+.18*sin(1.51*t+2*i)+max(0,age-.56)*1.2;
+        let z=1.25+2.32*fly+.25*sin(t*.81+i);
+        const y=4.32*(1-fly**1.45)+.023;
+        if(fly===1&&s.boat?.afloat){
+          const dx=x-s.boat.x,dz=z-s.boat.z,r=hypot(dx,dz)||1;
+          const push=max(0,1.35-r);x+=push*dx/r;z+=push*dz/r
+        }
+        const size=.049*min(1,age*13,(1-age)*9);
+        group([x,y,z],t*.67,i+fly*1.4,0,()=>ball([0,0,0],size,size*.24,size*.62,s.season===2?0xf88d44:0xffd4dc,5,2))
+      }
+    }
+  }
+  function model(s,soft=false,visible){
+    detail=soft?max(.62,window.lakePerf?.scale||1):1;
     length=0;start=0;point=identity;parts=[];
-    fauna.water(s,soft);
+    fauna.water(s,soft,visible);
     if(s.boat?.visit){
       waterSide=-1;fauna.dolphin(s.boat,true);waterSide=0;
     }
@@ -513,18 +588,29 @@
     const lights=s.light==='lantern'?[]:null;
     if(lights)fauna.lanterns(s,lights);
 
-    fauna.land(s);
-    if(s.pos[2]<1.45){dock(s);mark('pier');upper(s);furniture(s)}
-    else{upper(s);furniture(s);mark('deck');dock(s)}
+    fauna.land(s);gardenDetails(s);mark("land");
+    const pier=()=>rigid(s.wet>0||s.pose==='cook'?null:('pier'+(s.pose==='fish'||!!s.gear)),()=>dock(s));
+    const deck=()=>{
+      rigid('upper',()=>upper(s));
+      rigid(s.cover||s.quilt||s.season===3?null:'bed'+s.season,()=>furniture(s))
+    };
+    if(s.pos[2]<1.45){pier();mark('pier');deck()}
+    else{deck();mark('deck');pier()}
     const b=s.boat;
     const riding=b?.afloat;
     let actorStart=length;
     if(b){
       mark(s.pos[2]<1.45?'deck':'pier');
-      const t=s.t,rock=b.channel;
+      const t=s.t,rock=b.channel,weight=b.load||0;
+      if(!b.afloat&&weight<.94){
+        const end=[b.x+.41,.18,b.z-.35];
+        chain([[-.42,.326,3.84],[-.413,.151-.09*weight,4.035],end],.012,0xb6834c,5)
+      }
       waterSide=1;
       group([b.x,0,b.z],b.yaw,0,0,()=>wake(b,t));
-      group([b.x,.011*rock*sin(t*2.43),b.z],b.yaw,.013*rock*sin(t*2.1),rock*(.019*cos(t*2.7)+.028*b.effort*sin(b.stroke)),()=>{
+      const bob=s.reduced?0:.009*sin(t*2.43)-.016*weight*(1-rock);
+      const loadTilt=s.reduced?0:.086*weight*(1-weight)*4;
+      group([b.x,bob,b.z],b.yaw,.013*rock*sin(t*2.1),loadTilt+rock*(.019*cos(t*2.7)+.028*b.effort*sin(b.stroke)),()=>{
         skiff(t,lights);
         if(riding){
           actorStart=length;
@@ -543,9 +629,11 @@
     return {vertices,colors,count:length/3,pool,parts,actorStart,lights}
   }
   function actor(s,riding){
-    const oar=riding?paddlePose(s.boat):null;
+    const angling=riding&&s.boat.anchored&&stageReady(s);
+    const oar=riding&&!angling?paddlePose(s.boat):null;
+    function stageReady(s){return s.stage!=='settling'}
     const {t,pos,yaw,age,stage,kind}=s;
-    const job=s.pose||s.job,moving=!s.pose,typing=!moving&&(job==='hall'||job==='tree'),sleep=!moving&&job==='sleep',cook=!moving&&job==='cook',fishing=!moving&&job==='fish';
+    const job=s.pose||s.job,moving=!s.pose,tea=!moving&&s.tea&&job==='hall',typing=!moving&&!tea&&(job==='hall'||job==='tree'),sleep=!moving&&job==='sleep',cook=!moving&&job==='cook',fishing=angling||(!moving&&job==='fish');
     const step=s.step,breath=sin(t*2.4),lie=s.recline||0,bed=sleep||typing&&job==='tree';
     const strength=moving?s.strength??1:0;
     group(riding?[0,pos[1],0]:pos,riding?0:yaw,0,0,()=>scale(human,()=>{
@@ -597,13 +685,20 @@
       }
       const bait=fishing&&stage==='bait',casting=fishing&&stage==='cast',reel=fishing&&stage==='reel',caught=fishing&&stage==='catch',release=fishing&&stage==='release',keep=fishing&&stage==='keep';
       const raised=reel?ease(age/1.3):caught||release||keep?1:0;
-      const lean=riding?.085+.175*oar.reach:typing?.125:cook?.174:bait?.19:fishing?.068-.135*raised:.036;
+      const lean=oar?.085+.175*oar.reach:typing?.125:cook?.174:bait?.19:fishing?.068-.135*raised:.036;
       const lift=hip+.005*breath;
       const rodBase=[.172,.599+.192*raised+.017*breath,.339];
       const hand=[-.157,.568+.16*raised,.304];
       let left=hand, right=rodBase;
-      if(riding){left=oar.grip;right=oar.top}
+      if(oar){left=oar.grip;right=oar.top}
       if(typing){left=[-.093,.407+.012*sin(t*16),.354];right=[.084,.416+.015*sin(t*13),.351]}
+      if(tea){
+        const sip=ease((sin(t*1.14)-.08)*1.35);
+        right=lerp([.164,.442,.445],[.054,.773,.161],sip);
+        left=[-.185,.397,.31];
+        tube(right,add(right,0,.076,0),.053,0xa1cdb2,.071,10);
+        ball(add(right,0,.078,0),.059,.005,.059,0xad712c,8,2)
+      }
       if(cook){right=[.114*cos(t*3),.606,.447+.05*sin(t*3)];left=[-.192,.44,.278]}
       if(bait){left=[-.022,.633,.375];right=[.046,.64+.023*sin(10*t),.38]}
       if(raised)left=lerp(hand,[-.482,.935+.026*cos(t*4),.394],raised);
@@ -618,7 +713,7 @@
         left=lerp(lerp([-.233,.46,.049],[-.146,.216,.175],s.rest),[.177,.264,.147],lie);
         right=lerp(lerp([.233,.46,.049],[.166,.215,.173],s.rest),[.339,.21,-.018],lie)
       }
-      group([0,lift,0],riding?-.17*oar.reach:-.12*swing,lean,sleep?-1.36*lie:.035*swing,()=>{
+      group([0,lift,0],oar?-.17*oar.reach:-.12*swing,lean,sleep?-1.36*lie:.035*swing,()=>{
         const hem=mix(-.063,-.411,standing);
         lathe([[hem,.213,.18,.037],[hem+.024,.216,.18,.037,0,gold],[hem+.054,.213,.18,.036,0,0x3b6a65],[.048,.154,.139],[.103,.134,.114],[.317,.188,.117],[.391,.178,.101],[.432,.101,.082],[.443,0,0]],blue,22,.155);
         lathe([[.055,.15,.133],[.067,.151,.134,0,0,gold],[.117,.146,.13],[.125,.148,.128,0,0,gold]],red,18);
@@ -649,7 +744,7 @@
         const wrist=a>0?right:left;
         const normal=[a*.174,lift+.33,.033];
         const shoulder=sleep?lerp(normal,[.29,.207,.031+a*.107],lie):normal;
-        const elbow=riding?[a*.251,lift+(a>0?.301:.146),.113+.111*oar.reach]:sleep?lerp([a*.219,lift+.109,.085],[.195,.186,.021+.168*a],lie):moving?[a*.235,.783,-.09*swing*a+.014]:
+        const elbow=oar?[a*.251,lift+(a>0?.301:.146),.113+.111*oar.reach]:sleep?lerp([a*.219,lift+.109,.085],[.195,.186,.021+.168*a],lie):moving?[a*.235,.783,-.09*swing*a+.014]:
           [a*(typing?.245:.253+(a<0?.07*raised:0)),lift+.109+raised*(a<0?.215:.115),typing?.123:.122+(bait?.07:0)];
         tube(shoulder,elbow,.083,jade,.087,10);ball(shoulder,.085,.082,.083,jade);
         tube(elbow,wrist,.086,light,.069,12);ball(elbow,.088,.084,.088,light);
@@ -658,7 +753,7 @@
         ball(wrist,.053,.043,.058,skin);
         if(typing)for(let k=0;k<4;k++)tube(add(wrist,k*.016-.026,0,.012),add(wrist,k*.016-.026,-.012+.01*sin(t*19+k),.077),.009,skin);
       }
-      if(riding)paddle(oar);
+      if(oar)paddle(oar);
       if(typing&&job==='hall'&&s.season===3&&s.rest>.88){
         // The wool wrap stays beneath the table and keyboard.
         ball([0,.229,.131],.321,.119,.161,0x7a2822,22,8);
