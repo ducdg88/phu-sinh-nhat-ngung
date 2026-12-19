@@ -220,7 +220,16 @@ window.depthImages={"lake0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABIAA
       zoom:zoom+(1-zoom)*(boat?.camera||0),
       travel:true,tracking:boat?.camera?boat.camera*(1-boat.wideMix):0,near:view.near,reduce});
     if(scenic){foreground();return}
-    const {vertices:v,colors,parts,lights}=window.LakeModel(s,true);
+    // Cull whole swimmers before tessellating them, particularly at the
+    // close boat lens. Include their tails, wake and dive in the margin.
+    const visible=(x,y,z,r)=>{
+      const u=(x-ox)*q+(z-oz)*c,dist=distance-ca*u-sa*(y-oy);
+      if(dist<r)return true;
+      const k=focal/dist,px=centerX+((x-ox)*c-(z-oz)*q)*k,py=centerY-((y-oy)*ca-u*sa)*k;
+      const pad=k*r*1.35+4;
+      return px>=-pad&&px<=w+pad&&py>=-pad&&py<=h+pad
+    };
+    const {vertices:v,colors,parts,lights}=window.LakeModel(s,true,visible);
     if(lights)window.lakeSky?.glow(lights,([x,y,z])=>{
       const u=(x-ox)*q+(z-oz)*c,z0=ca*u+sa*(y-oy);
       if(distance-z0<.35)return;
@@ -252,7 +261,9 @@ window.depthImages={"lake0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABIAA
       west=max(0,floor(west)-1);north=max(0,floor(north)-1);
       const bw=min(w,ceil(east)+1)-west,bh=min(h,ceil(south)+1)-north;
       if(bw<=0||bh<=0)return;
-      const ss=min(mirror?.64:tag==='land'?1:pool?1.04:tag==='boat'?1.21:boat?.afloat?1.08:1.65,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
+      // Match offscreen depth/colour buffers to the actual render scale.
+      const detail=window.lakePerf?.scale||1;
+      const ss=detail*min(mirror?.64:tag==='land'?1:pool?1.04:tag==='boat'?1.21:boat?.afloat?1.08:1.65,Math.sqrt((tag==='person'?1.18e6:4e5)/(bw*bh)));
       const W=ceil(bw*ss),H=ceil(bh*ss);
       const {tmp,ctx,imgData,depth,lut}=rasterBuffer(W,H);
       const dest=imgData.data;

@@ -161,7 +161,7 @@
           const index=mod(i+j);
           if(saved&&saved.season===season)nearby.set(index,saved);
           layer('lake-'+season+'-'+index).then(other=>{
-            if(key===asked&&other){nearby.set(index,other);if(j*lastDirection>0)warm(other)}
+            if(other&&view===result&&other.season===season){nearby.set(index,other);if(j*lastDirection>0)warm(other)}
           })
         }
         nearby.set(i,result);warm(result);
@@ -257,6 +257,7 @@
     requestAnimationFrame(tick);
     if(document.hidden)return;
     if(tickTime&&now-tickTime<11)return;
+    const workStart=performance.now();
     const dt=tickTime?Math.min(.11,(now-tickTime)*.001):.02;tickTime=now;
     elapsed+=dt;
     const s=system.scenic?life.s:life.tick(dt);
@@ -291,7 +292,7 @@
     target({paint,s,view:frame,zoom:distanceScale,tilt:elevation,dpr,yaw,reduce,scenic:system.scenic,time:elapsed});
     window.lakeExtras?.sound(player);
     if(frame.season===season&&!source)window.lakeExtras?.afterDraw();
-    window.lakePerf?.frame(now,'Canvas',frame.frame);
+    window.lakePerf?.frame(now,'Canvas',performance.now()-workStart);
     if(!document.body.dataset.ready)document.body.dataset.ready='yes';
     for(let k=rings.length-1;k>=0;k--){
       const {x,y,born}=rings[k],age=(now-born)*.001;

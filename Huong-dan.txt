@@ -6,7 +6,7 @@ Giải nén toàn bộ thư mục rồi mở index.html bằng trình duyệt.
 WebGL 2 cho phép xoay góc nhìn tự do. Khi trình duyệt không hỗ trợ WebGL 2,
 bản nhẹ sẽ tự mở với 16 góc nhìn mỗi mùa và nhân vật 3D chuyển động.
 
-Bản thử lake4 · 19/12/2026
+Bản thử lake5 · 19/12/2026
 
 • Mở Dao-mot-vong.html để tự dạo. Chọn Trôi nghỉ để tạm dừng,
   Đi tiếp để giữ phần đường đã đi. Giữ Nhìn bến hoặc kéo ngang trên hồ.

@@ -286,7 +286,7 @@
     }
     function checkpoint(){
       const b=s.boat;
-      return {v:1,job:b?.phase==='free'&&!b.destination?'boat':s.job==='boat'?'fish':s.job,
+      return {v:1,job:s.shelter&&s.cookingLeft>0?'cook':b?.phase==='free'&&!b.destination?'boat':s.job==='boat'?'fish':s.job,
         tea:!!s.tea,bag:[...s.bag],cooked:s.cooked,released:s.released,caught,
         cook:s.job==='cook'?s.age:s.cookingLeft||0,
         boat:b&&{x:b.x,z:b.z,yaw:b.yaw,wide:b.wide,orbit:b.orbit},

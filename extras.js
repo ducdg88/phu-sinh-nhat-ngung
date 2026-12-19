@@ -148,13 +148,15 @@
   }
   // Route an existing ambient sound context through a small, locally
   // generated noise buffer. The music channel is always independent.
-  let sounds,foot=0;
+  let sounds,foot=0,muted=false;
   function sound(player){
     const ctx=player?.ctx;
     if(!ctx||!player.enabled||sys.scenic||document.hidden){
-      if(sounds)sounds.rain.gain.setTargetAtTime(0,sounds.ctx.currentTime,.2);
+      if(sounds&&!muted)sounds.rain.gain.setTargetAtTime(0,sounds.ctx.currentTime,.2);
+      muted=true;
       return
     }
+    muted=false;
     if(!sounds){
       const noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
       const arr=noise.getChannelData(0);
