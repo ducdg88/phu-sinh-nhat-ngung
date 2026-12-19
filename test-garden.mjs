@@ -9,7 +9,8 @@ const events={}
 const canvas={getContext(){return {}},style:{},classList:{add(){},remove(){}},addEventListener(){}}
 const window={addEventListener(key,fn){events[key]=fn}}
 const document={querySelector:()=>canvas,addEventListener(){},body:{dataset:{}}}
-const renderer={setClearColor(){},setRenderTarget(){},setSize(){},render(scene,camera){
+const windowSizes=[]
+const renderer={getDrawingBufferSize(){},setClearColor(){},setRenderTarget(){},setSize(w,h){windowSizes.push([w,h])},render(scene,camera){
   const material=scene.children[0]?.material
   if(material?.uniforms?.foreground)post=material.fragmentShader
   if(scene.children.length>=8)visible=scene.children.length
@@ -43,10 +44,15 @@ const expected=sizes.map(([w,h])=>{
   assert(Math.abs(window.lakeView.width(w,h)-1.5*h*39/distance)<.0001)
   return ref
 })
+window.lakePerf={scale:1,frame(){}}
 garden.load()
 for(const [index,[w,h]] of sizes.entries()){
-  garden.size(w,h);advance()
+  garden.size(w,h);window.lakePerf.resize();advance()
   assert.deepEqual(snapshot(),expected[index])
+  window.lakePerf.scale=.68;window.lakePerf.resize();advance()
+  assert.deepEqual(windowSizes.at(-1),[Math.round(w*.68),Math.round(h*.68)])
+  assert.deepEqual(snapshot(),expected[index])
+  window.lakePerf.scale=1;window.lakePerf.resize()
 }
 assert.equal(life.s.t,0)
 controls.scenic=false;controls.onScene(false);advance()

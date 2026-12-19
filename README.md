@@ -2,10 +2,12 @@
 
 [**Chạy thử ưu tiên tốc độ**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?tour=1&quality=fast&check=1) · [**Tự xoay đảo**](https://ducdg88.github.io/phu-sinh-nhat-ngung/?spin=1&check=1) · [**Bảng kiểm 45 mục V3**](https://ducdg88.github.io/phu-sinh-nhat-ngung/kiem-tra.html)
 
-Bản thử **lake5** tự hạ độ phân giải nếu máy liên tục bỏ khung. Dùng `?quality=full` để giữ độ phân giải ban đầu. Bật `?check=1` để đo trong 60 giây, bấm lên số đo để bắt đầu lại. Không gửi dữ liệu đo ra ngoài. P95 là thời gian mà 95% số khung đạt được hoặc nhanh hơn. Với Canvas, dòng cuối tách thời gian vẽ bằng JavaScript và khoảng cách giữa các khung.
+[Đo cả hai trên thiết bị này trong 2 phút](https://ducdg88.github.io/phu-sinh-nhat-ngung/?tour=1&quality=fast&check=1&run=boat) tự chạy thuyền rồi xoay cảnh và trả kết quả về bảng kiểm. Mỗi lần ẩn tab sẽ bắt đầu lại lượt đo đang chạy. Kết quả chỉ được lưu trong tab hiện tại.
+
+Bản thử **lake6** tự hạ độ phân giải nếu máy liên tục bỏ khung. Dùng `?quality=full` để giữ độ phân giải ban đầu. Bật `?check=1` để đo trong 60 giây, bấm lên số đo để bắt đầu lại. Không gửi dữ liệu đo ra ngoài. P95 là thời gian mà 95% số khung đạt được hoặc nhanh hơn. Với Canvas, dòng cuối tách thời gian vẽ bằng JavaScript và khoảng cách giữa các khung.
 
 - Trên hồ, kéo ngang để nhìn quanh, giữ **Nhìn bến** để nhìn về cầu gỗ. **Trôi nghỉ** và **Đi tiếp** giữ tiến độ của vòng dạo. **Neo câu cá** hoạt động ngoài lạch. Chạm phím hướng để nhổ neo.
-- Mở **Hoạt động → Tiện ích** để lưu chỗ, chọn dừng đồng hồ khi ra hồ, chăm sen, đo độ mượt hoặc lưu góc. Bấm **Ảnh 4 mùa** một lần ở mỗi mùa và giữ yên khoảng 7 giây mỗi lần. Ảnh ghép được tạo từ khung cảnh chính trên máy.
+- Mở **Hoạt động → Tiện ích** để lưu chỗ, bật Nhớ chỗ khi rời trang, chọn dừng đồng hồ khi ra hồ, chăm sen, đo độ mượt hoặc lưu góc. Bấm **Ảnh 4 mùa** một lần ở mỗi mùa và giữ yên khoảng 7 giây mỗi lần. Ảnh ghép được tạo từ khung cảnh chính trên máy.
 - [Mở văn phòng](https://ducdg88.github.io/phu-sinh-nhat-ngung/?office=1) · [Gợi ý thao tác](https://ducdg88.github.io/phu-sinh-nhat-ngung/?guide=1) · [Ép dùng Canvas](https://ducdg88.github.io/phu-sinh-nhat-ngung/?lite=1&tour=1&check=1)
 
 [**Xem kế hoạch nâng cấp V3**](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html) · [33 đầu việc](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#work) · [12 ý tưởng thử nghiệm](https://ducdg88.github.io/phu-sinh-nhat-ngung/ke-hoach-v3.html#newIdeas)
@@ -108,7 +110,7 @@ Chạy `node audit.mjs` để thử cả 8 bộ. Dùng `node audit.mjs --json` �
 
 Sau khi cài gói Canvas bên dưới, chạy `node bench-lake.cjs` hoặc `FAST=1 node bench-lake.cjs` trong Bash để đo ba cảnh bằng ảnh cục bộ. Chạy `node bench-lake.cjs /duong-dan/ban-truoc/dist` để so với phiên bản khác trên cùng máy. Mỗi lần đo lấy 72 khung hình sau 12 khung làm nóng. Cột ưu tiên tốc độ dùng mức chi tiết 68% và cùng kích thước khung đầu ra cho phép so sánh. Dùng `python3 make-offline.py` với Pillow để tạo gói thử mới. Bản lưu từ hai phần ZIP cũ được giữ nguyên.
 
-Mốc trước lake5 để đối chiếu hoặc khôi phục gồm [mã nguồn 1fb8bd8](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/1fb8bd8dff168319c0fc1aee6aebdef1b85bcc29), [web 52217ae](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/52217aefba58e3e642ca7f3d95748f2bd5772503) và [bản giải nén 9bd3eaa](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/9bd3eaa30a7a9555e24c1b471167bc9f7cefad24). Muốn quay lại, tạo commit mới khôi phục các tệp đã thay đổi từ đúng mốc của từng nhánh để giữ lịch sử.
+Mốc trước lake6 để đối chiếu hoặc khôi phục gồm [mã nguồn 1fb8bd8](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/1fb8bd8dff168319c0fc1aee6aebdef1b85bcc29), [web 52217ae](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/52217aefba58e3e642ca7f3d95748f2bd5772503) và [bản giải nén 9bd3eaa](https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/9bd3eaa30a7a9555e24c1b471167bc9f7cefad24). Muốn quay lại, tạo commit mới khôi phục các tệp đã thay đổi từ đúng mốc của từng nhánh để giữ lịch sử.
 
 Để kết xuất lại MP4, cài Node.js 20 trở lên và FFmpeg có bộ mã hóa libx264. Chạy lần lượt từng lệnh tại thư mục dự án. Lệnh tương ứng sẽ ghi lại mỗi video trong `videos/`. Không cần cài các công cụ này để sử dụng khu vườn.
 

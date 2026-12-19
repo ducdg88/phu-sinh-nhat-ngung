@@ -171,9 +171,9 @@ window.lakeWildlife=({group,scale,ball,tube,chain,tri,point,mark})=>{
     // One continuous loop with horizontal tangents at the branch.
     return [r[0]+side*(3.04*sin(a*u)+3.97*f),r[1]+f*(1.38+sin(a*u*2+i)*.6)+.32*sin(a*PI),r[2]+sin(a*u)*2.4-5.4*f];
   }
-  function bird(i,t,rain){
+  function bird(i,t,rain,offset=0){
     const period=21+i*4.4;
-    const k=((t+[1.6,2.8,6.3,18][i])%period)/period;
+    const k=((t+offset+[1.6,2.8,6.3,18][i])%period)/period;
     const progress=sat(k/.718);
     const a=progress*.235+smooth(progress)*.765;
     const pos=path(a,i),next=path(a+.001,i);
@@ -219,5 +219,15 @@ window.lakeWildlife=({group,scale,ball,tube,chain,tri,point,mark})=>{
     }));
     mark('bird');
   }
-  return {water,dolphin,lanterns,land(s){limbs();for(let i=0;i<4;i++)bird(i,s.t,s.shelter)}}
+  return {water,dolphin,lanterns,land(s){
+    limbs();
+    // Only the kingfisher at the water's edge reacts to the approach.
+    // Start from its perch, never restart a flight in midair.
+    const period=29.8,phase=(s.t+6.3+(s.birdOffset||0))%period;
+    const near=s.pos&&Math.hypot(s.pos[0]-3.73,s.pos[2]-1.16)<1.58;
+    if(near&&!s.nearRoost&&phase/period>.75&&!s.reduced)
+      s.birdOffset=(s.birdOffset||0)+period-phase;
+    s.nearRoost=near;
+    for(let i=0;i<4;i++)bird(i,s.t,s.shelter,i===2?s.birdOffset||0:0)
+  }}
 };

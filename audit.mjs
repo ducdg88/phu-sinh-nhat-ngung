@@ -51,15 +51,17 @@ input{font:inherit;padding:10px;border:1px solid #b9cac2;border-radius:10px;widt
 </style>
 <header><div><small>PHÙ SINH NHẤT NGUNG · ${data.version} · ${data.date}</small>
 <h1>Thử một vòng hồ</h1>
+<p>Chọn <b>Đo cả hai</b> để tự dạo liên tiếp rồi xoay đảo. Sau khoảng hai phút trang này sẽ hiện kết quả. Giữ tab ở phía trước. Mỗi lần ẩn tab sẽ bắt đầu lại lượt đang đo. Số đo chỉ lưu trong tab này.</p>
 <p>Chọn một bài đo và giữ tab ở phía trước trong 60 giây. Bấm vào số đo để chạy lại. Khi thuyền cập bến, bộ đo tiếp tục tính cả cảnh trên bờ.</p>
-<nav><a href="./?tour=1&amp;check=1&amp;quality=fast">Thử thuyền ưu tiên tốc độ</a><a href="./?spin=1&amp;check=1">Thử xoay đảo</a><a href="./?tour=1&amp;check=1">Thử thuyền tự điều chỉnh</a></nav>
+<nav><a href="./?tour=1&amp;quality=fast&amp;check=1&amp;run=boat">Đo cả hai · 2 phút</a><a href="./?tour=1&amp;check=1&amp;quality=fast">Thử thuyền ưu tiên tốc độ</a><a href="./?spin=1&amp;check=1">Thử xoay đảo</a><a href="./?tour=1&amp;check=1">Thử thuyền tự điều chỉnh</a></nav>
 </div></header>
 <main>
+<section id="device" hidden><h2>Kết quả trên thiết bị này</h2><div id="readings"></div><small>Khoảng chờ từ 500 ms có thể đến từ việc trình duyệt ngắt lịch vẽ, tải tài nguyên hoặc máy bận. Thời gian vẽ là phần mã dựng cảnh Canvas, chưa tính toàn bộ quá trình hiển thị.</small></section>
 <h2>Khung nào còn chậm?</h2>
 <p>P95 là mốc mà 95% khung hình hoàn thành trong thời gian đó hoặc nhanh hơn. Mục tiêu trên trình duyệt là tối đa 40 ms với Canvas và 20 ms với WebGL 2.</p>
 <table><caption>Thời gian dựng khung P95 trong mô phỏng Canvas, tính bằng ms</caption><thead><tr><th>Thao tác</th><th>Bản cũ</th><th>Bản mới</th><th>Ưu tiên tốc độ</th></tr></thead>
 <tbody>${['Xoay đảo','Theo thuyền','Góc rộng'].map((name,i)=>'<tr><td>'+name+'</td><td>'+ms('before',i)+'</td><td>'+ms('after',i)+'</td><td>'+ms('fast',i)+'</td></tr>').join('')}</tbody></table>
-<p class="sub">Cùng 1280 × 720, mỗi cảnh chạy 12 khung làm nóng rồi đo 72 khung bằng Node và Canvas. Ảnh đã tải sẵn. Cột ưu tiên tốc độ dùng mức chi tiết 68%. Bảng này lưu số đo khi phát hành. Trình duyệt còn phụ thuộc mạng, GPU và lịch vẽ của máy.</p>
+<p class="sub">Cùng 1280 × 720, mỗi cảnh chạy 12 khung làm nóng rồi đo 72 khung bằng Node và Canvas. Ảnh đã tải sẵn. Cột ưu tiên tốc độ dùng mức chi tiết 68%. Đây là số đo bộ vẽ lake5 trước khi bổ sung bài đo tự động lake6. Trình duyệt còn phụ thuộc mạng, GPU và lịch vẽ của máy.</p>
 <h2>Đối chiếu 45 mục V3</h2>
 <p><b>${n}/${names.length} bộ kiểm thử chạy thành công.</b> Chọn một dòng để xem yêu cầu gốc và phần đã thử. 33 việc chính và 12 ý tưởng thử nghiệm được tính riêng từng dòng. Kiểm thử mô phỏng chỉ xác nhận hành vi được nêu. Các mục cần xem hình, nghe âm thanh hoặc dùng máy thật vẫn để mở.</p>
 <input id="query" type="search" aria-label="Tìm yêu cầu" placeholder="Tìm thuyền, góc nhìn, mưa, đồng hồ…">
@@ -68,6 +70,22 @@ input{font:inherit;padding:10px;border:1px solid #b9cac2;border-radius:10px;widt
 ${items.map(i=>`<details data-status="${i.status}"><summary><span class="${i.status}">${labels[i.status]}</span>${i.id} · ${safe(i.name)}</summary><p>${safe(i.note)}</p><p class="sub">${safe(i.request)}</p><small>Bộ kiểm thử liên quan · ${i.keys.join(' / ')}</small></details>`).join('\n')}
 <footer><a href="ke-hoach-v3.html">Kế hoạch V3</a> · <a href="https://github.com/ducdg88/phu-sinh-nhat-ngung/tree/thu-thuyen">Mã nguồn và cách chạy lại</a> · <a href="./?office=1">Mở văn phòng</a> · <a href="./?guide=1">Hướng dẫn nhanh</a></footer>
 </main><script>
+try{
+ const records=JSON.parse(sessionStorage.getItem('lake.measure.lake6')||'{}');
+ for(const [id,label] of [['boat','Dạo hồ'],['spin','Xoay đảo']]){
+  const r=records[id];
+  if(!r)continue;
+  const box=document.createElement('p');
+  box.className=r.skipped?'verify':r.tail<=r.goal?'pass':'partial';
+  box.style.cssText='padding:15px;border-radius:12px';
+  box.textContent=label+' · '+(r.skipped?'Bỏ qua do thiết bị đang bật giảm chuyển động':
+    (r.tail<=r.goal?'Đạt nhịp':'Chưa đạt')+' · '+r.renderer+' · '+r.fps+' FPS · P95 '+r.tail+' ms · '+
+    r.late+'/'+r.frames+' khung quá 50 ms · '+r.stalls+' lần chờ từ 500 ms · Trung vị '+r.median+' ms'+
+    (r.render===null?'':' · Vẽ '+r.render+' ms')+' · Độ phân giải '+r.scale+'% · '+new Date(r.at).toLocaleString('vi-VN'));
+  document.getElementById('readings').append(box);
+  document.getElementById('device').hidden=false
+ }
+}catch{}
 const rows=Array.from(document.querySelectorAll('details')),q=document.querySelector('input'),buttons=document.querySelectorAll('button');
 let filter='all';
 function update(){

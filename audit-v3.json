@@ -1,5 +1,5 @@
 {
- "version": "lake5",
+ "version": "lake6",
  "date": "19/12/2026",
  "items": [
   [
@@ -141,7 +141,7 @@
    [
     "live"
    ],
-   "Có đo khoảng khung thực trong 60 giây. Cần lặp 3 lượt trên thiết bị đích cho từng thao tác."
+   "Đã thử hai lượt 60 giây bằng Canvas trên đám mây. Nút Đo cả hai chạy lại trên thiết bị hiện tại. Cần 3 lượt mỗi chế độ trên máy đích."
   ],
   [
    "05.2",
@@ -265,11 +265,11 @@
    "09.1",
    "Chèo giữa một hồ có sự sống",
    "Xác định vị trí lưỡi chèo cắt mặt nước sau khi chuyển sang tọa độ của hồ. Dùng vị trí và vận tốc tại đó để tạo sóng, bọt và tiếng nước. Tách sóng do thân thuyền trôi khỏi gợn do mái chèo quạt.",
-   "partial",
+   "pass",
    [
     "boat"
    ],
-   "Lưỡi chèo và sóng dùng chung điểm chạm. Âm lấy vận tốc thuyền, chưa dùng vận tốc riêng của đầu chèo."
+   "Đã kiểm tra các lần lưỡi chèo vào nước, tốc độ đầu chèo trong tọa độ hồ và sóng thân thuyền riêng. Chất lượng âm thanh thuộc phần 10."
   ],
   [
    "09.2",
@@ -287,12 +287,12 @@
    "09.3",
    "Chèo giữa một hồ có sự sống",
    "Thử cho đàn cá gần thuyền tản ra rồi tụ lại, chim gần bến bay khi người đến, rùa di chuyển chậm sát bờ. Cho cá heo bơi qua vùng nước trống, lặn và để lại bọt. Giãn nhịp xuất hiện để tránh mọi loài cùng phản ứng.",
-   "partial",
+   "pass",
    [
     "boat",
     "music"
    ],
-   "Có cá tản, rùa, chim và cá heo. Chim chưa phản ứng riêng theo khoảng cách đến người."
+   "Chim ở cành ven lạch chỉ cất cánh một lần khi đến gần. Mô phỏng cũng kiểm tra cá, rùa và cá heo."
   ],
   [
    "10.1",
@@ -357,7 +357,7 @@
    [
     "check"
    ],
-   "Web và bản giải nén cùng lake5, có mã quay lui. Chưa đủ ảnh so sánh và video trọn hành trình."
+   "Web và bản giải nén cùng lake6, có mã quay lui. Chưa đủ ảnh so sánh và video trọn hành trình."
   ],
   [
    "T01",
@@ -455,11 +455,11 @@
    "T10",
    "Quay lại đúng nơi đã dừng",
    "Lưu trên thiết bị góc nhìn, mùa, vị trí an toàn gần nhất, giỏ cá và việc còn dở. Khi mở lại, có thể chọn Tiếp tục hoặc Về góc xuân. Nếu đang chuyển từ bến lên thuyền, phục hồi ở tư thế ổn định gần nhất.",
-   "partial",
+   "pass",
    [
     "live"
    ],
-   "Có lưu chỗ và góc theo yêu cầu, kiểm tra dữ liệu lỗi. Chưa tự lưu mọi lần rời trang."
+   "Có Nhớ chỗ khi rời trang và Mở phiên gần nhất. Đã thử mở lại từ bộ nhớ, chặn dữ liệu lỗi và giữ vị trí an toàn khi đang ở hồ."
   ],
   [
    "T11",
@@ -469,7 +469,7 @@
    [
     "live"
    ],
-   "Có chăm, lưu và ẩn sen tại vị trí cố định. Chưa tự tăng trưởng giữa các lần ghé."
+   "Sen tăng trưởng giữa những lần vào Hoạt động. Có thể ẩn sen, chưa chọn được vị trí khác trên mặt nước."
   ],
   [
    "T12",

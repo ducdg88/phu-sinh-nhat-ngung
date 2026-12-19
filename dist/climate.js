@@ -57,7 +57,7 @@
     $('weather-tip').textContent=life.s.mode==='boat'?'Chọn Về bến để lên bờ. Bạn vẫn có thể chèo khi trời mưa hoặc có tuyết.':type==='rain'?'Đang mưa. Bếp đã tắt, nhân vật vào đình trú mưa.':type==='snow'?'Tuyết đang rơi. Nhân vật làm việc trong đình.':mode==='auto'?'Trời sẽ đổi từ nắng sang mưa hoặc tuyết theo mùa.':'Trời quang, có thể sinh hoạt ngoài trời.';
     life.s.season=season;life.s.snowing=type==='snow';
     life.shelter(type!=='sun');sys.paint();
-    if(!sys.scenic)save()
+    if(!sys.scenic&&!window.lakePerf?.testing)save()
   }
   sky.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>{
     autoLight=false;if($('real-time'))$('real-time').checked=false;

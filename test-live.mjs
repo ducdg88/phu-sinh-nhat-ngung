@@ -17,7 +17,9 @@ function browser(search='',storage=new Map(),office=false){
  const document={body:{dataset:{},classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)}},
   getElementById:id=>ui[id],querySelectorAll:()=>[],addEventListener(k,f){(events[k]??=[]).push(f)}}
  const window={matchMedia:()=>({matches:false}),addEventListener(k,f){(keyEvents[k]??=[]).push(f)}}
- const ctx={window,document,location:{search},URLSearchParams,URL,AbortController,
+ const location={search,protocol:'https:',replace(url){this.result=url}}
+ const ctx={window,document,location,URLSearchParams,URL,AbortController,
+  sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
   setTimeout(){},clearTimeout(){},setInterval(fn){timers.push(fn)},performance:{now:()=>time},
   innerWidth:1000,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
   fetch:async(url,opt)=>{requests.push({url,opt});if(requests.length===2)throw Error('offline')
@@ -28,7 +30,7 @@ function browser(search='',storage=new Map(),office=false){
  const {life,paint}=window.gardenControls
  const tick=t=>{life.tick(t);time+=t*1000;paint()}
  const press=k=>keyEvents.keydown.forEach(f=>f({code:k,target:{},preventDefault(){},stopImmediatePropagation(){}}))
- return {window,ui,tick,life,s:life.s,b:life.s.boat,classes,press,requests,timers,document,events}
+ return {window,ui,tick,life,location,keyEvents,s:life.s,b:life.s.boat,classes,press,requests,timers,document,events}
 }
 {
  const {b,ui,tick,press}=browser('?tour=1')
@@ -124,4 +126,49 @@ for(const pause of [true,false]){
  window.renderOffice();assert.equal(s.taskLight,0)
  assert.equal(JSON.parse(storage.get('island.office.v1')).items[0].tasks[0].done,false)
 }
+{
+ const store=new Map()
+ const boat=browser('?tour=1&run=boat&quality=fast&check=1',store)
+ assert(boat.window.lakePerf.testing)
+ boat.tick(43);assert(boat.b.tour&&boat.b.afloat)
+ const frames=test=>{for(let i=0;i<=3000;i++)test.window.lakePerf.frame(i*20,'Canvas',14)}
+ frames(boat);assert.match(boat.location.result,/spin=1/)
+ const spin=browser(boat.location.result.slice(2),store)
+ frames(spin);assert.match(spin.location.result,/kiem-tra.html/)
+ const result=JSON.parse(store.get('lake.measure.lake6'))
+ assert.equal(result.boat.fps,50);assert.equal(result.spin.tail,20)
+ assert.equal(result.spin.render,14);assert.equal(result.spin.stalls,0)
+}
+{
+ const store=new Map(),one=browser('?activities=1',store)
+ one.ui.autosave.checked=true;one.ui.autosave.onchange()
+ one.window.gardenControls.readAngle=()=>[1,.35,1.2]
+ one.ui.plant.onclick()
+ one.ui.tea.onclick();one.tick(24)
+ one.keyEvents.pagehide[0]()
+ const two=browser('?activities=1',store)
+ assert.equal(two.s.lotus.size,2)
+ assert(!two.ui['last-stop'].hidden)
+ let a;two.window.gardenControls.applyAngle=angle=>a=angle
+ two.ui['last-stop'].onclick()
+ assert(two.s.tea&&two.s.pose==='hall')
+}
+{
+ const window={}
+ for(const n of ['resident','wildlife','figure','boat'])runInNewContext(read('dist/'+n+'.js','utf8'),{window})
+ const life=window.LakeLife.create(),s=life.s,b=s.boat=window.createLakeBoat()
+ life.choose('boat');b.setTour(true);life.tick(8)
+ const hits=new Set()
+ for(let i=0;i<64;i++){
+   life.tick(.05);window.LakeModel(s,true)
+   if(b.splash)hits.add(b.splash)
+ }
+ assert(hits.size>=2)
+ for(const hit of hits)assert(Number.isFinite(hit.speed)&&hit.speed>0&&Math.hypot(hit.x,hit.z)>4)
+ const perch={...s,t:18,pos:[2.55,.8,1.14],nearRoost:false}
+ window.LakeModel(perch,true);assert(perch.birdOffset>0)
+ const offset=perch.birdOffset;perch.t+=.1;window.LakeModel(perch,true)
+ assert.equal(perch.birdOffset,offset)
+}
+console.log('Paired 60 s runs, local resume, lotus growth, blade contact and bird response passed.')
 console.log('Lap pause, orbit, pier look, fishing, save validation, rain, break, timers, tea, lotus, visibility, P95 and simulated HTTPS 42% → offline → 100% passed.')
