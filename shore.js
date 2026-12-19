@@ -158,7 +158,8 @@
 
   function buffer(aspect,height,travel){
     // Keep the original 42% ratio up to a bounded CPU raster size.
-    const scale=min(travel?89:112,height*.21);
+    const detail=travel?window.lakePerf?.scale||1:1;
+    const scale=min(travel?89*Math.sqrt(detail):112,height*.21);
     const p=min(1,aspect*.64);
     const pad=travel?12:0,w=ceil(scale*(1.23*p+.17))+pad*2,h=ceil(scale*(.55*p+.12))+pad*2;
     const corners=[-1,1].map(()=>{
@@ -167,8 +168,9 @@
       return {canvas,ctx:canvas.getContext('2d')}
     });
     const image=corners[0].ctx.createImageData(w,h);
-    const samples=Array.from({length:16},(_,i)=>{
-      const a=i*2.39996,r=.0092*2*scale*Math.sqrt((i+.45)/16);
+    const count=detail<.75?8:16;
+    const samples=Array.from({length:count},(_,i)=>{
+      const a=i*2.39996,r=.0092*2*scale*Math.sqrt((i+.45)/count);
       return [round(r*cos(a)),round(-r*sin(a))]
     });
     return {w,h,scale,pad,travel,corners,image,aspect,height,samples,
@@ -182,14 +184,14 @@
       const v=(h-y-.5-buf.pad)/(2*scale),shade=1-.24*(1-smooth((v+.08)/.257));
       for(let x=0;x<w;x++){
         let r=0,g=0,b=0,n=0;
-        for(let i=0;i<16;i++){
+        for(let i=0;i<samples.length;i++){
           const u=min(w-1,max(0,x+samples[i][0])),v=min(h-1,max(0,y+samples[i][1]));
           const at=4*(v*w+u);
           if(!pixels[at+3])continue;
           r+=pixels[at];g+=pixels[at+1];b+=pixels[at+2];n++
         }
         const index=4*(y*w+x);
-        out[index+3]=n*255/16;
+        out[index+3]=n*255/samples.length;
         if(!n)continue;
         const u=((side<0?x+.5:w-x-.5)-buf.pad)/(2*scale*aspect);
         const light=shade*(1.057-.941*((u-.5)**2+(v-.5)**2));

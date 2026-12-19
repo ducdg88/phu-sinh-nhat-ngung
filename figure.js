@@ -8,7 +8,7 @@
   const clamp=t=>min(1,max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t));
   const ink=0x152433, hair=0x221e21,blue=0x243f50,jade=0x276760,light=0xe8e1c7,gold=0xd9ad62,red=0x893625,skin=0xe8ae88,wood=0x794c33;
   const vertices=new Float32Array(160000*3),colors=new Float32Array(vertices.length);
-  let length=0;
+  let length=0,detail=1;
   const identity=(x,y,z)=>[x,y,z];let point=identity;
   function scale(r,body){
     const outer=point;
@@ -69,6 +69,7 @@
     }
   }
   function lathe(rows,col,n=14,pleat=0,glow=1){
+    if(detail<1)n=max(5,Math.round(n*detail));
     let A;
     for(const [y,rx,rz,z=0,x=0,tint=col] of rows){
       const B=[];
@@ -82,6 +83,7 @@
   }
   function ball([x,y,z],rx,ry,rz,col,n=9,l=5,glow=1){
     let A;
+    if(detail<1){n=max(4,Math.round(n*detail));l=max(2,Math.round(l*detail))}
     for(let k=0;k<=l;k++){
       const phi=PI*(k/l-.5),d=cos(phi),B=[];
       for(let j=0;j<n;j++){const a=j*turn/n;B.push(point(x+rx*cos(a)*d,y+ry*sin(phi),z+rz*sin(a)*d))}
@@ -89,6 +91,7 @@
     }
   }
   function tube(p,q,r,col,end=r,n=7){
+    if(detail<1)n=max(4,Math.round(n*detail));
     const x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],d=hypot(x,y,z);if(d<.00001)return;
     let U=hypot(x,z)>.00001?[z,0,-x]:[1,0,0];
     const f=hypot(...U);U=U.map(v=>v/f);
@@ -521,6 +524,7 @@
   const fixed=new Map();
   function rigid(key,build){
     if(key===null){build();return}
+    key+=detail;
     let mesh=fixed.get(key);
     if(mesh){
       vertices.set(mesh.v,length);colors.set(mesh.c,length);length+=mesh.v.length;return
@@ -573,9 +577,10 @@
       }
     }
   }
-  function model(s,soft=false){
+  function model(s,soft=false,visible){
+    detail=soft?max(.62,window.lakePerf?.scale||1):1;
     length=0;start=0;point=identity;parts=[];
-    fauna.water(s,soft);
+    fauna.water(s,soft,visible);
     if(s.boat?.visit){
       waterSide=-1;fauna.dolphin(s.boat,true);waterSide=0;
     }

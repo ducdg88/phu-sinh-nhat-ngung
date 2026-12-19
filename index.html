@@ -80,7 +80,7 @@
     .author {z-index:1}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
-  <link rel="stylesheet" href="ui.css?v=lake4">
+  <link rel="stylesheet" href="ui.css?v=lake5">
 </head>
 <body data-scene="garden">
   <noscript>
@@ -201,17 +201,17 @@
   <button id="show-ui" hidden>Hiện bảng</button>
   <output id="message" role="status" hidden></output>
   <button id="performance" type="button" title="Bấm để đo lại 60 giây" hidden></button>
-  <script src="perf.js?v=lake4"></script>
-  <script src="camera.js?v=lake4"></script>
-  <script src="resident.js?v=lake4"></script>
-  <script src="wildlife.js?v=lake4"></script>
-  <script src="figure.js?v=lake4"></script>
-  <script src="controls.js?v=lake4"></script>
-  <script src="music.js?v=lake4"></script>
-  <script src="climate.js?v=lake4"></script>
-  <script src="office.js?v=lake4"></script>
-  <script src="boat.js?v=lake4"></script>
-  <script src="extras.js?v=lake4"></script>
+  <script src="perf.js?v=lake5"></script>
+  <script src="camera.js?v=lake5"></script>
+  <script src="resident.js?v=lake5"></script>
+  <script src="wildlife.js?v=lake5"></script>
+  <script src="figure.js?v=lake5"></script>
+  <script src="controls.js?v=lake5"></script>
+  <script src="music.js?v=lake5"></script>
+  <script src="climate.js?v=lake5"></script>
+  <script src="office.js?v=lake5"></script>
+  <script src="boat.js?v=lake5"></script>
+  <script src="extras.js?v=lake5"></script>
   <script>
     (() => {
       let gpu;
@@ -221,7 +221,7 @@
       });
       try{if(new URLSearchParams(location.search).get('lite')!=='1')gpu=document.getElementById('garden').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'})}catch{}
       if(gpu)document.body.dataset.gpu='yes';
-      const version=location.protocol==='file:'?'':'?v=lake4';
+      const version=location.protocol==='file:'?'':'?v=lake5';
       (gpu?load('garden.js').then(()=>load('webgl-person.js'+version)):
         Promise.all([load('shore.js'+version),load('software.js'+version)]).then(()=>load('panorama.js'+version)))
         .catch(()=>{document.getElementById('notice').hidden=false});
